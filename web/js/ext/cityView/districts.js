@@ -103,7 +103,7 @@ const signed = (x) => (x == null ? "–" : `${x >= 0 ? "+" : "−"}${fixed(Math.
 function lqTag(lq, lb, tip) {
   if (lq == null) return "";
   const cls = lq >= 1.25 ? "hi" : lq <= 0.75 ? "lo" : "mid";
-  return `<span class="cv-lq ${cls}" title="${esc(tip || `Spécialisation\u00a0: ${fixed(lq, 2)}× la part provinciale des emplois`)}">×${ge(lb)}${fixed(lq, 1)}</span>`;
+  return `<span class="cv-lq ${cls}" title="${esc(tip || `Spécialisation\u00a0: ${fixed(lq, 2)}× la part nationale des emplois`)}">×${ge(lb)}${fixed(lq, 1)}</span>`;
 }
 
 function districtCard(d, row, ddata, mil) {
@@ -119,15 +119,15 @@ function districtCard(d, row, ddata, mil) {
     facts.push(`<div><span>Salaire moy.</span><b>${money(d.avg_pay)}</b><small>${row?.avg_pay != null ? `ville ${money(row.avg_pay)}` : ""}</small></div>`);
   }
   if (d.strength != null) {
-    facts.push(`<div title="Emplois au-delà de la norme provinciale : emplois − emplois ÷ indice de spécialisation (sert à classer les districts)"><span>Au-dessus de la norme</span><b>${ge(lb)}${compact(Math.max(0, d.strength))}</b><small>emplois</small></div>`);
+    facts.push(`<div title="Emplois au-delà de la norme nationale : emplois − emplois ÷ indice de spécialisation (sert à classer les districts)"><span>Au-dessus de la norme</span><b>${ge(lb)}${compact(Math.max(0, d.strength))}</b><small>emplois</small></div>`);
   }
   let spec = "";
   if (d.sub && d.subName) {
     // the speciality's own withheld flag (districts.json sub_lower_bound; older files: the top-industries row)
     const slb = d.sub_lower_bound ?? !!(row?.top || []).find((t) => t.naics === d.sub)?.lower_bound;
-    spec = `<p class="cv-dc-sub">${d.via === "specialty" ? "Admissible grâce à" : "Spécialité la plus forte"}\u00a0: <b>${esc(d.subName)}</b> ${lqTag(d.sub_lq, slb, slb ? `Spécialisation\u00a0: au moins ${fixed(d.sub_lq, 2)}× la part provinciale (une partie des données n’est pas publiée : borne inférieure)` : undefined)}${
+    spec = `<p class="cv-dc-sub">${d.via === "specialty" ? "Admissible grâce à" : "Spécialité la plus forte"}\u00a0: <b>${esc(d.subName)}</b> ${lqTag(d.sub_lq, slb, slb ? `Spécialisation\u00a0: au moins ${fixed(d.sub_lq, 2)}× la part nationale (une partie des données n’est pas publiée : borne inférieure)` : undefined)}${
       d.sub_emp != null ? ` <small>${ge(slb)}${compact(d.sub_emp)} emplois</small>` : ""}${
-      d.via === "specialty" && d.lq != null ? `<br><small>Les industries du district, prises ensemble, représentent ${fixed(d.lq, 2)}× la part provinciale; cette spécialité suffit à elle seule pour satisfaire à la règle.</small>` : ""}</p>`;
+      d.via === "specialty" && d.lq != null ? `<br><small>Les industries du district, prises ensemble, représentent ${fixed(d.lq, 2)}× la part nationale; cette spécialité suffit à elle seule pour satisfaire à la règle.</small>` : ""}</p>`;
   }
   let milHtml = "";
   if (d.military) {
@@ -145,7 +145,7 @@ function districtCard(d, row, ddata, mil) {
   return `<div class="cv-dc" style="--dc:${esc(d.color)}" title="${esc(c.description || "")}${esc(supTip)}">
     <div class="cv-dc-h"><span class="cv-dc-hex">${icon(d.icon, d.emoji, { size: 18 })}</span>
       <div class="cv-dc-t"><b>${title}</b><small>${esc(c.description || "")}</small></div>
-      ${d.lq != null ? lqTag(d.lq, lb, `Spécialisation\u00a0: la part des emplois de la ville dans ces industries est ${fixed(d.lq, 2)}× la part provinciale.${supTip}`) : ""}</div>
+      ${d.lq != null ? lqTag(d.lq, lb, `Spécialisation\u00a0: la part des emplois de la ville dans ces industries est ${fixed(d.lq, 2)}× la part nationale.${supTip}`) : ""}</div>
     ${facts.length ? `<div class="cv-dc-f">${facts.join("")}</div>` : ""}
     ${spec}${milHtml}${caveat}
   </div>`;

@@ -1,6 +1,6 @@
-# quebecciv: the province of Quebec as a strategy game, built from real data
+# quebecciv: the nation of Quebec as a strategy game, built from real data
 
-A visualizer (not a game) that draws the **real** province of Quebec like a turn-based strategy map. It is a
+A visualizer (not a game) that draws the **real** nation of Quebec like a turn-based strategy map. It is a
 translation, into Quebec data and into Québec French, of Andrej Karpathy's MIT-licensed
 [usaciv](https://karpathy.ai/usaciv) (the United States version). The code is the same idea; the data, the geography
 and every word the user sees are Quebec's.
@@ -18,7 +18,7 @@ this repository are in English.
 
 ## What's in it
 
-- **The map.** The whole province on 10 km hexes (5,720 land hexes): forest, farmland, tundra, wetland, relief,
+- **The map.** The whole nation on 10 km hexes (5,720 land hexes): forest, farmland, tundra, wetland, relief,
   lakes and rivers, with the 17 administrative regions as "states" and the 98 MRC (census divisions) as "counties".
 - **Yields.** The top bar and the city banners show Nourriture, Production, Or, Science and Culture. Or is regional
   GDP (Institut de la statistique du Québec). The others are job counts by industry from the 2021 Census.

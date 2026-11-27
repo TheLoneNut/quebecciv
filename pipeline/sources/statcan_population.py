@@ -3,7 +3,7 @@
 * 17-10-0148-01: census metropolitan areas and census agglomerations (the cities)
 * 17-10-0150-01: economic regions (= the 17 administrative regions)
 * 17-10-0152-01: census divisions (= the MRCs and equivalent territories)
-* 17-10-0005-01: the province
+* 17-10-0005-01: Quebec as a whole
 
 All ages, both genders. One consistent series on today's borders, so growth compares like with like (the same idea as
 the US Census population estimates). Only the areas in Quebec, or touching it, are kept in the interim.
@@ -65,7 +65,7 @@ class StatcanPopulation(Source):
         regions = read_series(path("regions"), TABLES["regions"], in_quebec, key=lambda r: r["DGUID"][-4:])
         divisions = read_series(path("divisions"), TABLES["divisions"], in_quebec, key=lambda r: r["DGUID"][-4:])
         quebec = read_series(path("province"), TABLES["province"], lambda r: r["GEO"] == "Quebec", key=lambda r: "24")
-        # The province table already carries July 1 of the current year; keep the years the area tables share.
+        # The Quebec table already carries July 1 of the current year; keep the years the area tables share.
         years = sorted({y for group in (areas, regions, divisions) for rec in group.values() for y in rec["pop"]})
 
         def pack(group):

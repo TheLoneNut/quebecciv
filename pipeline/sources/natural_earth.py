@@ -14,7 +14,7 @@ class NaturalEarth(Source):
         publisher="Natural Earth",
         homepage="https://www.naturalearthdata.com/",
         license="Domaine public",
-        description="Terres voisines (le reste du Canada et le nord-est des États-Unis, affichés dans la brume), grands lacs "
+        description="Terres voisines (les terres canadiennes voisines et le nord-est des États-Unis, affichés dans la brume), grands lacs "
         f"et principales rivières. Les fichiers sont fixés à la version {TAG} de natural-earth-vector.",
         used_for=["Terres hors Québec", "Lacs", "Rivières"],
     )

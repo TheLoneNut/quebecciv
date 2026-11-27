@@ -28,7 +28,7 @@ REQUIRES = ["_world", "statcan_boundaries", "statcan_population", "isq_gdp", "st
 PRODUCES = ["cities.json", "nation.json"]
 
 CAPITAL_UID = "421"  # Québec (RMR)
-PARTIAL = {"330", "502", "505"}  # areas that extend into another province; only the Quebec part is mapped
+PARTIAL = {"330", "502", "505"}  # areas that extend outside Quebec; only the Quebec part is mapped
 BASELINE_YEAR = 2021  # growth = population(latest) / population(2021) - 1
 SERIES_FROM = 2011  # first year of the population series
 PROVINCE_UID = "24"
@@ -330,7 +330,7 @@ def build() -> None:
         if items:
             print(f"    {len(items)} {label}: {', '.join(items[:8])}{' …' if len(items) > 8 else ''}")
 
-    # The "nation" of this map is the province of Quebec.
+    # The "nation" of this map is Quebec.
     q_rec = dict(census[PROVINCE_UID])
     q_rec["population"] = pop["quebec"][i_end]
     nation = economy(q_rec, gdp_profile(gdp["ra"]["Total"], gdp["years"], gdp["sectors"], gdp["year"]))

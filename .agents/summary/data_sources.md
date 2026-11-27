@@ -6,8 +6,8 @@ The Almanach lists exact files, URLs, checksums and caveats from `sources.json`.
 | id | Publisher (licence) | What it gives | Feeds |
 |---|---|---|---|
 | `statcan_boundaries` | Statistics Canada (OGL–Canada) | 2021 cartographic boundaries (generalised 0.004°): 17 economic regions (ER), 98 census divisions (CD = MRC), 32 CMA/CA, 275 population centres, `PRUID=24` | world, cities, states, counties, locator |
-| `statcan_population` | Statistics Canada (OGL–Canada) | July 1st estimates 2001–2025 on 2021 boundaries: tables 17-10-0148 (CMA/CA), -0150 (regions), -0152 (MRC), 17-10-0005 (province) | cities, states, counties, lenses |
-| `statcan_industry` | Statistics Canada (OGL–Canada) | Census 2021 employed/unemployed and 20 NAICS sectors: 98-10-0594 (CMA/CA + province), 98-10-0592 (CD) | yields, jobs, districts |
+| `statcan_population` | Statistics Canada (OGL–Canada) | July 1st estimates 2001–2025 on 2021 boundaries: tables 17-10-0148 (CMA/CA), -0150 (regions), -0152 (MRC), 17-10-0005 (Quebec as a whole) | cities, states, counties, lenses |
+| `statcan_industry` | Statistics Canada (OGL–Canada) | Census 2021 employed/unemployed and 20 NAICS sectors: 98-10-0594 (CMA/CA + Quebec as a whole), 98-10-0592 (CD) | yields, jobs, districts |
 | `statcan_census_cd` | Statistics Canada (OGL–Canada) | Ten Census 2021 tables for the 98 MRC: 98-10-0022 age, -0173 language, -0307 immigration, -0387 education, -0057 household income, -0103 low income, -0232 tenure, -0293 Indigenous identity, -0352 visible minorities, -0354 religion; 23 values per MRC | lenses, counties |
 | `isq_gdp` | Institut de la statistique du Québec (CC BY 4.0) | Regional GDP by industry 2011–2024 (2024 estimated), 17 regions + 7 CMAs, 18 industry lines | Or yield, gdp_by_industry |
 | `nrcan_landcover` | Natural Resources Canada (OGL–Canada) | Land Cover of Canada 2020, 19 classes, 1 km, EPSG:3978 | world cover, pct, lenses |
@@ -40,7 +40,7 @@ The Almanach lists exact files, URLs, checksums and caveats from `sources.json`.
   `critical_minerals_en` layer 2 filtered `ProvincesEN LIKE '%Quebec%'`). `open.canada.ca`'s own API answers scripted calls with HTML: do not use it.
 - **Transports Québec:** WFS `https://ws.mapserver.transports.gouv.qc.ca/swtq?service=wfs&version=2.0.0&request=getfeature&srsname=EPSG:4326&outputformat=geojson&typename=ms:<layer>`;
   layers `bgr_v_sous_route_res_sup_act` (roads, 40 MB), `reseau_chfer_qc` (rail, 15 MB), `port_installation`, `aeroport`. No traffic, tonnage or passenger data exists in open data.
-- **Protected areas:** ArcGIS REST `https://geo.environnement.gouv.qc.ca/donnees/rest/services/Biodiversite/Aires_protegees/MapServer`, layers 4 (provincial parks), 3 (marine park), 18 (federal parks); `HA_LEGAL` is hectares.
+- **Protected areas:** ArcGIS REST `https://geo.environnement.gouv.qc.ca/donnees/rest/services/Biodiversite/Aires_protegees/MapServer`, layers 4 (national parks of Quebec), 3 (marine park), 18 (federal parks); `HA_LEGAL` is hectares.
 - **Heritage:** Données Québec CKAN resources (`sites_declares_pg/pt.geojson`, `immeubles_classes_pt.geojson`).
 - **Données Québec CKAN API:** `https://www.donneesquebec.ca/recherche/api/3/action/package_search?q=...` and `package_show?id=...` work for discovery.
 
@@ -49,6 +49,6 @@ The Almanach lists exact files, URLs, checksums and caveats from `sources.json`.
 - Hydro-Québec open data (station list has no capacity; licence CC BY-NC, non-commercial).
 - Wikidata (about four stations in the Quebec window; the SPARQL transitive query times out).
 - MERN mines API (mines without coordinates) and the SIGEOM file server (was in maintenance).
-- Montréal and Québec city portals (sub-city detail only; nothing province-wide).
+- Montréal and Québec city portals (sub-city detail only; nothing nation-wide).
 - Open datasets for trade flows, military installations, disasters, per-university data, port tonnage, airport passengers: none found.
 - "Carte de couverture terrestre à haute résolution du Québec méridional, édition 2026" (GeoTIFF): a candidate to refine land cover in the populated south.

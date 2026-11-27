@@ -63,11 +63,11 @@ export function initPedia(data) {
       <table>${data.nation.yields.map((y) => `<tr><td class="ic" style="color:${esc(y.color)}">${glyph(y, 26)}</td><td><b style="color:${esc(y.color)}">${esc(y.label)}${y.key === "gold" ? " (PIB)" : ""}</b><br>${esc(y.description)}</td></tr>`).join("")}</table>
       <h4>D'où viennent les chiffres</h4>
       <p><b>Emplois</b> : Recensement de 2021 de Statistique Canada, personnes en emploi par secteur du SCIAN (tableau 98-10-0594-01
-      pour les RMR, les AR et la province; tableau 98-10-0592-01 pour les MRC). La somme des MRC donne les chiffres d'une région.</p>
+      pour les RMR, les AR et le Québec; tableau 98-10-0592-01 pour les MRC). La somme des MRC donne les chiffres d'une région.</p>
       <p><b>PIB (Or)</b> : Statistique Québec (ISQ), PIB régional par industrie, estimé pour 2024. Il n'existe que pour les 17 régions
       administratives et les RMR : le PIB des AR est inconnu (il reste vide, jamais 0).</p>
       <p><b>Population</b> : estimations de Statistique Canada au 1<sup>er</sup> juillet (tableaux 17-10-0148-01 pour les RMR et les AR,
-      17-10-0150-01 pour les régions, 17-10-0152-01 pour les MRC, 17-10-0005-01 pour la province).</p>
+      17-10-0150-01 pour les régions, 17-10-0152-01 pour les MRC, 17-10-0005-01 pour le Québec).</p>
       <h4>Conditions de vie et logement</h4>
       <p>Taux de chômage = personnes en chômage ÷ population active (Recensement de 2021). Le revenu médian, le loyer médian et la valeur
       des logements ne sont pas encore disponibles au Québec.</p>`,

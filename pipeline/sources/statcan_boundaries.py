@@ -134,7 +134,7 @@ class StatcanBoundaries(Source):
         for f in self._features("cmas"):
             p = f["properties"]
             cmas.append({
-                "uid": p["CMAUID"],  # 3 digits (462), or 5 for areas shared with another province ("Quebec part")
+                "uid": p["CMAUID"],  # 3 digits (462), or 5 for areas shared with another jurisdiction ("Quebec part")
                 "puid": p["CMAPUID"],
                 "name": cma_name(p["CMANAME"]),
                 "kind": "RMR" if p["CMATYPE"] == "B" else "AR",  # B = CMA; D and K = CA (K: with census tracts)

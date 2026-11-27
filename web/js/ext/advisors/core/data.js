@@ -389,12 +389,12 @@ function extendDistricts(data, d) {
   const vint = d.vintage || "source";
   const lb = (x) => (x?.lower_bound ? " (au moins)" : "");
   metros.addFields([
-    F4("city_type", "Type de ville", "text", { source: "statcan_industry", group: "Districts", description: `L’insigne de la ville : nommé d’après son district le plus fort, selon sa spécialité lorsqu’elle atteint au moins 3 fois la part provinciale des emplois (${vint}). Vide : aucun district ne passe (économie diversifiée).` }),
+    F4("city_type", "Type de ville", "text", { source: "statcan_industry", group: "Districts", description: `L’insigne de la ville : nommé d’après son district le plus fort, selon sa spécialité lorsqu’elle atteint au moins 3 fois la part nationale des emplois (${vint}). Vide : aucun district ne passe (économie diversifiée).` }),
     F4("districts", "Districts", "text", { source: "statcan_industry", group: "Districts", description: `Districts industriels auxquels la ville est admissible, du plus fort au plus faible. ${d.rule?.text || ""}` }),
     F4("n_districts", "Nombre de districts", "int", { source: "statcan_industry", group: "Districts", description: "Nombre de districts qui satisfont à la règle (jusqu’à 5)." }),
     F4("qcew_jobs", "Personnes en emploi", "int", { unit: "personnes en emploi, selon leur lieu de résidence", source: "statcan_industry", group: "Districts", description: `Personnes en emploi de 15 ans et plus qui habitent dans la région métropolitaine ou l’agglomération (${vint}), arrondies à un multiple de 5.` }),
     F4("top_industry", "Secteur le plus spécialisé", "text", { source: "statcan_industry", group: "Districts", description: "Le secteur du SCIAN (parmi 20) ayant le quotient de localisation le plus élevé et au moins 200 personnes en emploi." }),
-    F4("top_lq", "Son quotient de localisation", "lq", { unit: "× la part provinciale des emplois", source: "statcan_industry", group: "Districts", description: "Quotient de localisation du secteur le plus spécialisé : sa part des emplois de la ville ÷ sa part des emplois du Québec." }),
+    F4("top_lq", "Son quotient de localisation", "lq", { unit: "× la part nationale des emplois", source: "statcan_industry", group: "Districts", description: "Quotient de localisation du secteur le plus spécialisé : sa part des emplois de la ville ÷ sa part des emplois du Québec." }),
   ]);
   for (const r of metros.rows) {
     const c = d.cities?.[r.key];
@@ -444,7 +444,7 @@ function extendCitizens(data, cz) {
     })),
     F4("cz_median_age", "Âge médian", "years", { unit: "ans", source: "statcan_industry", group: grp.age, description: `Âge médian des résidents (${vint}) : la médiane propre au territoire, contrairement à l’agrégation des MRC.` }),
     F4("cz_degree", "Baccalauréat ou plus", "pct", { unit: "des adultes de 25 ans et plus", source: "statcan_industry", group: grp.education, description: `Adultes de 25 ans et plus titulaires d’un baccalauréat ou plus (${vint}).` }),
-    F4("cz_specialist", "Citoyen le plus surreprésenté", "text", { source: "statcan_industry", group: "Citoyens", description: `La catégorie la plus surreprésentée par rapport à la part provinciale (au moins 1,5 fois). ${cz.rule?.text || ""}` }),
+    F4("cz_specialist", "Citoyen le plus surreprésenté", "text", { source: "statcan_industry", group: "Citoyens", description: `La catégorie la plus surreprésentée par rapport à la part nationale (au moins 1,5 fois). ${cz.rule?.text || ""}` }),
   ]);
   for (const r of metros.rows) {
     const c = cz.cities?.[r.key];

@@ -9,7 +9,7 @@ Location quotient (LQ) = (area jobs in the district's sectors ÷ area jobs in al
 
 The rule (published in the file as `rule`):
 * A district **appears** when its LQ is at least MIN_LQ and it has at least MIN_JOBS jobs or MIN_SHARE of the area's jobs.
-* Districts are ranked by strength = jobs above the provincial norm (emp - emp / LQ); up to MAX_PER_CITY are kept.
+* Districts are ranked by strength = jobs above the national norm (emp - emp / LQ); up to MAX_PER_CITY are kept.
   Harbor needs a footprint hex on or next to water or on a mapped river.
 * The city type `badge` comes from the strongest district, unless another listed district is extreme (LQ >= BADGE_LQ and
   >= BADGE_SHARE of the area's jobs), in which case the strongest such district wins. Its label is the sector's
@@ -58,7 +58,7 @@ RULE_TEXT = (
     f"Un district apparaît quand les emplois de ses secteurs ont un quotient de localisation (la part des emplois de la "
     f"ville dans ces secteurs divisée par la part du Québec) d'au moins {MIN_LQ:g} et qu'ils sont au moins "
     f"{MIN_JOBS:,} ou {MIN_SHARE:.0%} des emplois de la ville. Les districts sont classés selon le nombre d'emplois "
-    f"au-dessus de la norme provinciale (emplois moins emplois divisés par le quotient); au plus {MAX_PER_CITY} par ville. "
+    f"au-dessus de la norme nationale (emplois moins emplois divisés par le quotient); au plus {MAX_PER_CITY} par ville. "
     "Un Port exige aussi un hexagone de la ville sur l'eau, au bord de l'eau ou sur un cours d'eau cartographié. Les "
     "emplois sont ceux des personnes en emploi selon leur lieu de résidence (Recensement de 2021, 20 secteurs du SCIAN), "
     "arrondis aléatoirement à un multiple de 5; un secteur supprimé par le recensement est laissé de côté, de sorte que "
@@ -96,7 +96,7 @@ CATALOG = [
        {"72": "Ville touristique"}, "Hébergement et restauration : hôtels, auberges, restaurants, bars."),
     _d("government_plaza", "Place du gouvernement", "#8a9a5b", ["91"], ("governmental", "Ville gouvernementale"),
        {"91": "Ville gouvernementale"},
-       "Administrations publiques : fédérale, provinciale, municipale et autochtone, y compris la défense civile."),
+       "Administrations publiques : fédérale, nationale, municipale et autochtone, y compris la défense civile."),
     _d("aqueduct", "Aqueduc et barrage", "#3aa0a0", ["22"], ("utility", "Ville de l'énergie"),
        {"22": "Ville de l'énergie"}, "Services publics : production et distribution d'électricité, eau, gaz."),
 ]
@@ -104,7 +104,7 @@ BY_ID = {d["id"]: d for d in CATALOG}
 
 
 class Metrics:
-    """Sector jobs of one area (None for a sector the census withheld) against the province."""
+    """Sector jobs of one area (None for a sector the census withheld) against the nation."""
 
     def __init__(self, province: dict):
         self.total = province["employed"]
@@ -131,7 +131,7 @@ def lq(emp, total, prov_emp, prov_total):
 
 
 def excess(emp, q) -> float:
-    """Jobs above the provincial norm: emp - emp / LQ (0 when LQ <= 1)."""
+    """Jobs above the national norm: emp - emp / LQ (0 when LQ <= 1)."""
     return emp * (1 - 1 / q) if emp and q and q > 1 else 0.0
 
 
@@ -191,10 +191,10 @@ def badge_for(best: dict | None, capital: bool = False) -> dict | None:
     nb = lambda x: f"{x:.1f}".replace(".", ",")  # noqa: E731
     if use_sub:
         ge = "≥ " if best.get("sub_lower_bound") else ""
-        text = f"{d['sub'][sub]} : {ge}{nb(best['sub_lq'])} × la part provinciale des emplois"
+        text = f"{d['sub'][sub]} : {ge}{nb(best['sub_lq'])} × la part nationale des emplois"
     else:
         ge = "≥ " if best.get("lower_bound") else ""
-        text = f"{d['name']} : {ge}{nb(best['lq'])} × la part provinciale des emplois"
+        text = f"{d['name']} : {ge}{nb(best['lq'])} × la part nationale des emplois"
     return {"id": d["badge"]["id"], "label": label, "district": d["id"], "text": text, "basis": "recensement"}
 
 

@@ -1,6 +1,6 @@
 # AGENTS.md
 
-quebecciv draws the real province of Quebec as a hex strategy map (a Quebec translation of Karpathy's usaciv). A standard-library-only Python pipeline builds `web/data/*.json`. A framework-free ES-module browser app paints it with Canvas 2D. For setup and commands see `README.md`. For workflow rules see `CONTRIBUTING.md`. Deeper notes start at `.agents/summary/index.md`. For what changed from usaciv, and why, see `docs/SOURCE_MAPPING.md` and the "quebecciv differences" section of `docs/DATA_CONTRACTS.md`.
+quebecciv draws the real nation of Quebec as a hex strategy map (a Quebec translation of Karpathy's usaciv). A standard-library-only Python pipeline builds `web/data/*.json`. A framework-free ES-module browser app paints it with Canvas 2D. For setup and commands see `README.md`. For workflow rules see `CONTRIBUTING.md`. Deeper notes start at `.agents/summary/index.md`. For what changed from usaciv, and why, see `docs/SOURCE_MAPPING.md` and the "quebecciv differences" section of `docs/DATA_CONTRACTS.md`.
 
 ## Contents
 - [Directory map](#directory-map): where code lives.

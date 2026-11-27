@@ -1,6 +1,6 @@
 # quebecciv: documentation index
 
-This directory is the knowledge base for people and AI assistants working on **quebecciv**: the province of Quebec drawn as
+This directory is the knowledge base for people and AI assistants working on **quebecciv**: the nation of Quebec drawn as
 a hex strategy map from real open data. It is a Quebec translation of Andrej Karpathy's MIT-licensed usaciv (the United
 States version). Read `AGENTS.md` first for the rules; the files here give the detail.
 

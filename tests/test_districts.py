@@ -19,7 +19,7 @@ def area(total, **jobs):
     return {"employed": total, "sectors": sectors}
 
 
-# A province of 1,000,000 jobs: 10% manufacturing, 5% finance, 5% utilities-free, the rest elsewhere.
+# A nation of 1,000,000 jobs: 10% manufacturing, 5% finance, 5% utilities-free, the rest elsewhere.
 PROVINCE = area(1_000_000, s31_33=100_000, s52=50_000, s22=10_000, s72=60_000, s48_49=45_000, s91=70_000, s21=10_000)
 
 

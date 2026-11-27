@@ -792,7 +792,7 @@ def published_city_yields(census: dict | None) -> dict:
     """{city id: worker yields} recomputed from the statcan_industry interim, to tell real zeros from bugs.
 
     City ids are the 5-digit CMA/CA ids (24462); the interim is keyed by the 3-digit code (462), or by the 5-digit
-    one for the areas that extend into another province."""
+    one for the areas that extend outside Quebec."""
     if not census:
         return {}
     from .build.yields import economy

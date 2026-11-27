@@ -5,7 +5,7 @@ Two full workbooks, one sheet per year: GDP at basic prices in thousands of curr
 estimate ("e": estimated; "r": revised), and a cell the ISQ withholds for confidentiality is "X" (stored as null).
 
 Only the Quebec part of Ottawa–Gatineau is covered. The census agglomerations (AR) have no GDP. The ISQ totals add up
-to Statistics Canada's provincial GDP; the ISQ's CMA figures differ somewhat from Statistics Canada's own experimental
+to Statistics Canada's GDP for Quebec; the ISQ's CMA figures differ somewhat from Statistics Canada's own experimental
 CMA table (36-10-0468-01): the two methods are not the same, so do not mix them.
 """
 

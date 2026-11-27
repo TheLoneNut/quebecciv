@@ -111,7 +111,7 @@ def find_member(members: list[dict], name: str) -> dict:
 
 
 def divisions(members: list[dict]) -> dict[str, dict]:
-    """CDUID -> geography member, for the children of the province of Quebec (the census divisions)."""
+    """CDUID -> geography member, for the children of Quebec (the census divisions)."""
     province = next(m for m in members if m["memberNameEn"] == QUEBEC and m.get("classificationCode") == "24")
     return {m["classificationCode"]: m for m in members if m.get("parentMemberId") == province["memberId"]}
 

@@ -8,7 +8,7 @@ its value is null (unknown), never 0.
 Hydroelectric stations, Quebec's largest resource, are not here: no open dataset gives a capacity per station.
 
 Each item is tagged with its region and the cities.json id of the city holding its hex (if any), and `summary` totals the
-mapped sites per type, for the province and per region.
+mapped sites per type, for the nation and per region.
 """
 
 from __future__ import annotations
@@ -114,7 +114,7 @@ def mines(loc: Locator, rows: list[dict]) -> tuple[list[dict], list[str]]:
 
 
 def summarize(items: list[dict], types: list[dict]) -> dict:
-    """Province and per-region {type: {count, value, unit}} over the mapped items."""
+    """Nation and per-region {type: {count, value, unit}} over the mapped items."""
     def blank(t):
         return {"count": 0, "value": 0 if t["unit"] == "MW" else None, "unit": t["unit"]}
 

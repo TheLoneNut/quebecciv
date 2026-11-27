@@ -1,12 +1,12 @@
 # quebecciv source mapping
 
-Working document for translating usaciv (USA) into quebecciv (province of Quebec).
+Working document for translating usaciv (USA) into quebecciv (nation of Quebec).
 Internal documentation is English. Everything the user sees (UI, data text, tooltips, Almanac) must be French.
 
 Status legend: VERIFIED = endpoint was called from Python (stdlib urllib) and returned data. LISTED = found in a catalog or search result, not downloaded yet. TODO = no candidate confirmed.
 
 ## Decisions (2026-11-26)
-- Hex radius much smaller than usaciv's 25 km, still covering the whole province (including Nord-du-Quebec and Nunavik). Exact radius to be chosen from measured cell count and file size (target about 4,000 to 6,000 cells).
+- Hex radius much smaller than usaciv's 25 km, still covering the whole nation (including Nord-du-Quebec and Nunavik). Exact radius to be chosen from measured cell count and file size (target about 4,000 to 6,000 cells).
 - Output language: French. Code, identifiers, comments and docs: English.
 - "States" layer = the 17 administrative regions. "Counties" layer = MRC (census divisions, 98 in Quebec).
 - Unknown stays `null`, never `0`. Canadian tables suppress small counts, so this matters more here.
@@ -36,7 +36,7 @@ Status legend: VERIFIED = endpoint was called from Python (stdlib urllib) and re
 | `acs_1yr`, `acs_5yr` (yields, citizens, lenses) | 2021 Census tables (98-10-xxxx, CMA and CD levels). Candidates seen: 98-10-0595-01 work activity by industry, 98-10-0448-01 industry groups by class of worker, 98-10-0341-01 religion, 98-10-0292-01 Indigenous identity, 98-10-0302-01 immigrants | LISTED, need exact table per yield |
 | `pep_population` (growth) | 17-10-0148-01 CMA/CA estimates July 1, 2021 boundaries, to 2025. 17-10-0152-01 CD, 2021 boundaries. 17-10-0155-01 CSD, 2021 boundaries | CMA metadata VERIFIED (to 2025); CD and CSD LISTED |
 | `bea_gdp` (gold yield) | 36-10-0468-01 GDP at basic prices by CMA (VERIFIED, **ends 2022**, so vintage lags). Regional GDP by industry: ISQ (TODO) | VERIFIED/TODO |
-| `bls_qcew` (districts, badges) | SEPH 14-10-0201 is provincial only. Use 2021 Census industry by CMA/CD for location quotients. Coarser than QCEW. | TODO |
+| `bls_qcew` (districts, badges) | SEPH 14-10-0201 is Quebec-wide only. Use 2021 Census industry by CMA/CD for location quotients. Coarser than QCEW. | TODO |
 | `etopo` | Reuse (global) | reuse |
 | `nlcd` | NRCan 2020 Land Cover of Canada, 30 m (open.canada.ca dataset `ee1580ab-a23d-4f86-a09b-79763677eb47`; REST `geoappext.nrcan.gc.ca/arcgis/rest/services/FGP/LandCover_EN/MapServer`) | LISTED |
 | `natural_earth`, `natural_earth_roads` | Reuse for lakes, rivers, neighbours. Roads: MTQ "Referentiel quebecois du transport terrestre" (`referentiel-quebecois-du-transport-terrestre`) | NE VERIFIED, MTQ LISTED |
@@ -68,9 +68,9 @@ Status legend: VERIFIED = endpoint was called from Python (stdlib urllib) and re
 5. French typography and strings: where the UI text lives (`web/js/*`, `help.js`, `pedia.js`, builder `rule`/`note` text) and how to centralize it.
 
 ## Hex radius measurement (2026-11-26)
-Method: Quebec province polygon from the StatCan REST service (layer 0, PRUID 24, simplified at 0.02 degrees, rings under 5 km2 ignored), projected with an Albers equal-area conic (parallels 46 and 60, lat0 44, lon0 -68.5), margin 200 km, cell counted as land when its center is inside the polygon. The polygon includes inland water, so "land" cells include lakes.
+Method: Quebec polygon from the StatCan REST service (layer 0, PRUID 24, simplified at 0.02 degrees, rings under 5 km2 ignored), projected with an Albers equal-area conic (parallels 46 and 60, lat0 44, lon0 -68.5), margin 200 km, cell counted as land when its center is inside the polygon. The polygon includes inland water, so "land" cells include lakes.
 
-Province bounding box: about 1,610 km wide by 1,984 km tall. Land cells are only about 31% of the grid because of the bounding box shape.
+Bounding box of Quebec: about 1,610 km wide by 1,984 km tall. Land cells are only about 31% of the grid because of the bounding box shape.
 
 | Radius | Cell area | Grid (cols x rows) | Land cells | Estimated `world.json` |
 |---|---|---|---|---|
@@ -100,9 +100,9 @@ Recommendation: **10 km**. It gives about 1.5 times usaciv's land cell count, so
 | `statcan_boundaries` (17 regions, 98 MRC, 32 CMA/CA, 275 population centres) | done, replaces `census_boundaries` for `world` and `cities` |
 | `world` builder (grid 10 km, projection, ownership, relief, land cover) | done |
 | `nrcan_landcover` (2020 Land Cover of Canada, WCS of NRCan data cube, 1 km sampling) | done: 20 GeoTIFF tiles of 600 x 600 km in EPSG:3978, 19 classes. Hex cover and shares from ~268 samples per hex. Pasture is not a class (counted with cropland): its share is null |
-| `statcan_population` (17-10-0148-01 CMA/CA, 17-10-0150-01 regions, 17-10-0152-01 MRC, 17-10-0005-01 province) | done, July 1 estimates 2001 to 2025, 2021 boundaries |
+| `statcan_population` (17-10-0148-01 CMA/CA, 17-10-0150-01 regions, 17-10-0152-01 MRC, 17-10-0005-01 Quebec) | done, July 1 estimates 2001 to 2025, 2021 boundaries |
 | `isq_gdp` (Statistique Québec, regional GDP by industry, 2 xlsx workbooks) | done, replaces `statcan_gdp`: 2011 to 2024 (2024 estimated), 17 regions and 7 CMAs, 18 industry lines, current dollars. No AR |
-| `statcan_industry` (98-10-0594-01 CMA/CA + province, 98-10-0592-01 MRC, via the WDS API) | done, Census 2021 employed by NAICS sector for 32 areas, the province and the 98 MRCs |
+| `statcan_industry` (98-10-0594-01 CMA/CA + Quebec, 98-10-0592-01 MRC, via the WDS API) | done, Census 2021 employed by NAICS sector for 32 areas, Quebec and the 98 MRCs |
 | `cities` builder | done: 32 cities (7 RMR, 25 AR), footprints from CMA/CA outlines, ranks and peers |
 | `states` builder (17 regions) | done: population and growth, ISQ GDP with industry detail, census yields summed over the MRCs, ranks, label anchors; `land` and `energy` null |
 | `counties` builder (98 MRC) | done: population, land area, density, growth, employed, unemployment, 7 census columns (median age, median income, low income, bachelors, immigrants, French mother tongue, homeownership), land-cover shares (pasture null), city, representative hex. MRC 2401 (Îles-de-la-Madeleine) has no hex at 10 km: `cell` is null |
@@ -118,14 +118,14 @@ Recommendation: **10 km**. It gives about 1.5 times usaciv's land cell count, so
 - WDS `getDataFromCubePidCoordAndLatestNPeriods` returns answers in any order. Key them by the coordinate echoed in each answer, never by request position. A coordinate with no published value answers `FAILED` with `responseStatusCode` 2: store `null`.
 - Ottawa–Gatineau, Campbellton and Hawkesbury: the estimates, GDP and census tables all give a "Quebec part" row, so the figures are for the Quebec part only (code 505, 330, 502).
 - GDP exists only for the seven CMAs (the six entirely in Quebec plus the Quebec part of Ottawa–Gatineau). Granby, Saint-Hyacinthe, Rimouski and the other CAs have `null` Gold; this is a data limit, not a bug.
-- The ISQ and Statistics Canada (36-10-0468-01) agree on the provincial total (512.82 G$ in 2022) but not on the CMAs (2022: Montréal 281.1 vs 279.5 G$, Québec 56.2 vs 59.0, Sherbrooke 13.3 vs 11.2, Saguenay 9.5 vs 11.4). The ISQ is used because it is two years more recent, has industry detail and covers the regions; `statcan_gdp` was removed so the two methods are not mixed.
+- The ISQ and Statistics Canada (36-10-0468-01) agree on the Quebec total (512.82 G$ in 2022) but not on the CMAs (2022: Montréal 281.1 vs 279.5 G$, Québec 56.2 vs 59.0, Sherbrooke 13.3 vs 11.2, Saguenay 9.5 vs 11.4). The ISQ is used because it is two years more recent, has industry detail and covers the regions; `statcan_gdp` was removed so the two methods are not mixed.
 - The ISQ publishes finance, real estate and management of companies as one line (NAICS 52, 53, 55), so `gdp_by_industry` has 18 keys (`finance_real_estate`) against the 20 job keys. A cell the ISQ withholds ("X") is `null`; `gdp_undisclosed` is the total minus the published industries.
 - The ISQ site refuses some scripted requests. The workbooks are at `https://statistique.quebec.ca/docs-ken/multimedia/pib-regional-ensemble-{ra,rmr}.xlsx` and download fine with `urllib`; found by reading the site's own code (its dynamic tables use `statistique.quebec.ca/pls/ken/ken411_data_explt_v2.*`, e.g. `p_retrn_header?p_id_tabl=2299`).
 
 ### Municipal portals explored (Montréal, Québec)
 - Ville de Québec (35 datasets, Données Québec): addresses, trees, zoning, land use, canopy 2015/2020, building footprints, railways, boroughs, cycling network, flood zones. Nothing on population, income, rents or GDP.
 - Ville de Montréal (390 datasets): municipal operations and urbanism (3D buildings, roads, parks, libraries, heritage buildings, cultural venues, commercial premises survey 2025, collisions, borough portraits from the 2021 census, a census custom order by "quartiers de référence en habitation"). Detail below the 10 km hex; the census content is the same Statistics Canada source at a finer scale.
-- Verdict: neither fills the province-wide gaps (income, rent, GDP of the AR). Useful later only for sub-city detail in the City View (borough portraits) and, if wanted, wonders (Montréal heritage and cultural venues; the provincial heritage register covers the whole province more consistently). Not integrated.
+- Verdict: neither fills the Quebec-wide gaps (income, rent, GDP of the AR). Useful later only for sub-city detail in the City View (borough portraits) and, if wanted, wonders (Montréal heritage and cultural venues; the Quebec heritage register covers the whole nation more consistently). Not integrated.
 - Also listed by the ISQ on Données Québec and not yet checked: "Carte de couverture terrestre à haute résolution du Québec méridional, édition 2026" (GeoTIFF), a candidate for land cover in the populated south.
 - Census 2021 counts are randomly rounded to multiples of 5 and small areas have unpublished sectors (`null` yields). The reference week (May 2021) was still under pandemic restrictions.
 - "usd" stays the internal format id for dollars until the browser is localised; the values are Canadian dollars.

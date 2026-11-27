@@ -28,14 +28,14 @@ export function yieldGrid(nation, yields, ranks = null, rankOf = 0) {
     .join("");
 }
 
-// One "valeur ▲ Qc valeur" row (compared with the province). higherIsGood: true / false / null (neutral).
+// One "valeur ▲ Qc valeur" row (compared with the nation). higherIsGood: true / false / null (neutral).
 export function statRow(ic, fallback, label, v, nv, fmt, higherIsGood) {
   if (v == null && nv == null) return ""; // no data at either level: no row (never a row of dashes)
   let cmp = "";
   if (v != null && nv != null && nv !== 0) {
     const ratio = v / nv;
     const cls = Math.abs(ratio - 1) < 0.03 || higherIsGood == null ? "" : (higherIsGood ? ratio >= 1 : ratio <= 1) ? "good" : "bad";
-    // Within 3% of the provincial value reads as level: no arrow, no colour (the colour uses the same band).
+    // Within 3% of the national value reads as level: no arrow, no colour (the colour uses the same band).
     const arrow = Math.abs(ratio - 1) < 0.03 ? "≈" : ratio > 1 ? "▲" : "▼";
     cmp = `<span class="cmp ${cls}">${arrow} Qc ${fmt(nv)}</span>`;
   }
@@ -51,7 +51,7 @@ export function amenities(o, n) {
     ${statRow(null, "⚖️", "Loyer ÷ revenu", o.rent_burden, n.rent_burden, (x) => pct(x), false)}`;
 }
 
-// Workforce by industry with location quotients vs. the province ("spécialisation"). limit = max rows (0 = all).
+// Workforce by industry with location quotients vs. the nation ("spécialisation"). limit = max rows (0 = all).
 export function industries(o, nation, limit = 0) {
   const n = nation.nation;
   const total = o.employed || 1;
@@ -83,7 +83,7 @@ export const gdpRow = (o) =>
         o.population ? `<span class="cmp">${money(o.gdp / o.population)} par habitant</span>` : ""}</span></div>`
     : "";
 
-// " · ▲ 3,4 % depuis 2021" from growth / growth_years (cities and regions), compared with the province in the tooltip.
+// " · ▲ 3,4 % depuis 2021" from growth / growth_years (cities and regions), compared with the nation in the tooltip.
 // Empty when growth is missing (null means "not measured", never zero).
 export function growthSpan(o, n = null) {
   if (!Number.isFinite(o?.growth)) return "";

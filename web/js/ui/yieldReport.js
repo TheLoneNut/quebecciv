@@ -108,7 +108,7 @@ function rank(list, valueOf, { asc = false, min = 0, fmt = count3, exact = int, 
     .map(({ r, v }, i) => ({ rank: i + 1, kind: r.kind, ref: r.ref, name: r.name, sub: subOf ? subOf(r.o) : r.sub, value: v, text: fmt(v), exact: exact ? exact(v) : "" }));
 }
 
-// Which régions the "Régions" rankings cover. When the provincial total differs from the sum of the régions, say so.
+// Which régions the "Régions" rankings cover. When the national total differs from the sum of the régions, say so.
 function stateScope(n, st) {
   const abbrs = new Set(st.map((r) => r.o.abbr).filter(Boolean));
   const hasDC = false;
@@ -121,7 +121,7 @@ function stateScope(n, st) {
   const what = `${st.length} régions`;
   return {
     label, inMap: "Régions de la carte",
-    note: `Classement des ${what}; ${outside} du total provincial ne sont pas classées.`,
+    note: `Classement des ${what}; ${outside} du total national ne sont pas classées.`,
   };
 }
 
@@ -401,7 +401,7 @@ export function initYieldReports(opts) {
     pop.innerHTML = `
       <div class="yr-head">
         <span class="yr-ic" style="color:${esc(def.color)}">${defIcon(def, 26)}</span>
-        <div class="yr-titles"><div class="yr-kind">Rapport provincial</div><h2 id="yr-title">${esc(def.name)}</h2></div>
+        <div class="yr-titles"><div class="yr-kind">Rapport national</div><h2 id="yr-title">${esc(def.name)}</h2></div>
         <button class="icon-btn yr-close" aria-label="Fermer le rapport (Échap)" title="Fermer (Échap)">${icon("close", "✕", { size: 12 })}</button>
       </div>
       <div class="yr-total"><b style="color:${esc(def.color)}">${esc(rep.totalText)}</b>

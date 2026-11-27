@@ -4,7 +4,7 @@ growth = population(latest) / population(2021) - 1, both from the same Statistic
 estimates on the 2021 boundaries), so there is no border change between the two years.
 
 It is null (never a guess) when either population is missing or |growth| > MAX_GROWTH, a cap kept as a last sanity
-check: no area of the province gains or loses a quarter of its people in four years.
+check: no area of the nation gains or loses a quarter of its people in four years.
 """
 
 from __future__ import annotations

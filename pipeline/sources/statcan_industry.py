@@ -1,6 +1,6 @@
 """Employed people by industry sector in Quebec, from the 2021 Census (Statistics Canada).
 
-* 98-10-0594-01: every census metropolitan area and agglomeration (the cities), and the province.
+* 98-10-0594-01: every census metropolitan area and agglomeration (the cities), and Quebec as a whole.
 * 98-10-0592-01: every census division (MRC); the builders add them up for the 17 administrative regions.
 
 The full tables have over 100 million cells, so this asks the Web Data Service for only the cells it needs: every NAICS

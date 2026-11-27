@@ -14,7 +14,7 @@ could stay the same; read them as follows.
 | state (`owner >= 0`, `states.json`) | administrative region (17), ordered by official number; `abbr` is that number ("06" = Montréal), `fips` is the 4-digit economic-region code (ERUID) |
 | county (`county`, `counties.json`) | MRC or equivalent territory (census division, 98), id = 4-digit CDUID ("2466") |
 | CBSA, metro / micro | census metropolitan area (RMR, `metro: true`) / census agglomeration (AR, `metro: false`), id = 5-digit CMA/CA code ("24462") |
-| nation (`nation.json`) | the province of Quebec |
+| nation (`nation.json`) | the nation of Quebec |
 | Albers of the lower 48 | Albers equal-area for Quebec (parallels 46 and 60 N, origin 44 N, 68.5 W), parameters in the `_world` interim |
 | dollars (`usd` format) | Canadian dollars; `usd` stays the format id, the values are CAD |
 
@@ -61,7 +61,7 @@ Hawkesbury. The sources are listed in `docs/SOURCE_MAPPING.md`.
   "elev_max": [int], // metres, the highest land sample in the hex (0 for water); the art uses it for snow
   "water":  [int],   // 0 land, 1 ocean, 2 coast, 3 lake
   "relief": [int],   // 0 flat, 1 hills, 2 mountains, 3 peaks. 0 for water
-  "cover":  [int],   // land-cover id (see tables.cover). 0 = no land-cover samples (water, other provinces)
+  "cover":  [int],   // land-cover id (see tables.cover). 0 = no land-cover samples (water, land outside Quebec)
   "pct": {           // share of the hex's land samples, 0..100 ints (Quebec cells; 0 elsewhere); pasture is null on land: no such class
     "forest": [int], "crop": [int], "pasture": [int|null], "grass": [int], "shrub": [int],
     "wetland": [int], "developed": [int]
@@ -92,7 +92,7 @@ A list sorted by population, descending (32 cities: 7 RMR and 25 AR):
   "id": "24462",                  // 5-digit CMA/CA code
   "name": "Montréal", "full": "Montréal (RMR)",
   "states": ["06", "16", "15", "14", "13"],   // region numbers the city touches
-  "metro": true, "capital": false,            // capital: true only for Québec (the provincial capital)
+  "metro": true, "capital": false,            // capital: true only for Québec (the national capital)
   "x": 625.8, "y": 2117.7,        // position of the largest population centre inside the CMA/CA (map km)
   "cell": 16674,                  // land cell (owner >= 0), unique per city where possible; banners anchor here
   "population": 4597837,          // latest July 1st estimate (2025), 2021 boundaries
@@ -125,7 +125,7 @@ A list sorted by population, descending (32 cities: 7 RMR and 25 AR):
 **Growth** (cities, states and `nation.nation`): `growth = population(latest) / population(2021) - 1`, a fraction, over
 `growth_years = [2021, latest]`, both numbers from the same Statistics Canada estimate series on the 2021 boundaries (no
 border change in between). `growth` is **null** when |growth| > 25 % (a sanity cap). `check` fails if a region or the
-province has none while `growth_years` is set, or if rows disagree on `growth_years`. See `pipeline/build/growth.py`.
+nation has none while `growth_years` is set, or if rows disagree on `growth_years`. See `pipeline/build/growth.py`.
 
 ## states.json
 
@@ -150,7 +150,7 @@ Also, per region:
   "vintage": "Recensement de 2021 (semaine de référence de mai 2021); Estimations au 1er juillet 2025, limites de 2021",
   "year": 2021,
   "gdp_vintage": "PIB régional, 2024 (estimation)",
-  "nation": { /* same economic shape as a city: the province of Quebec */ },
+  "nation": { /* same economic shape as a city: the nation of Quebec */ },
   "yields": [{"key": "food", "icon": "y-food", "emoji": "🌾", "label": "Nourriture", "color": "#7fbf3f",
               "unit": "workers", "industries": ["agriculture"], "description": "..."}],
   "industries": {"agriculture": "Agriculture, foresterie, pêche et chasse"},       // 20 job keys
@@ -269,7 +269,7 @@ Real industry specialisation (Census 2021, 20 NAICS sectors, employed residents)
                "naics": ["31-33", "21"], "sub": {"31-33": "Fabrication", "21": "Extraction minière, ..."},
                "badge": {"id": "industrial", "label": "Ville d'usines", "labels": {"21": "Ville minière"}},
                "description": "...", "caveat": null}],
-  "industries": {"31-33": {"title": "Fabrication", "us_emp": 100000, "qc_emp": 100000}},   // sectors; both counts are the province's
+  "industries": {"31-33": {"title": "Fabrication", "us_emp": 100000, "qc_emp": 100000}},   // sectors; both counts are the nation's
   "national": {"emp": 4100450, "avg_pay": null},
   "cities": {"24462": null | {
       "emp": 2117370, "avg_pay": null, "counties": [20, 20],     // [sectors published, sectors]
@@ -285,7 +285,7 @@ Real industry specialisation (Census 2021, 20 NAICS sectors, employed residents)
 Eight districts: `campus` (54, 61), `commercial_hub` (52), `industrial_zone` (31-33, 21), `harbor` (48-49, needs a hex on or
 next to water or a mapped river), `theater_square` (51, 71), `entertainment_complex` (72), `government_plaza` (91),
 `aqueduct` (22). There is no Aerodrome or Encampment district. `lq` is the area's share of jobs in the district's sectors
-over the province's share; `strength` is `emp - emp / lq` (jobs above the provincial norm); districts are ranked by
+over the nation's share; `strength` is `emp - emp / lq` (jobs above the national norm); districts are ranked by
 strength. A withheld sector is left out of the sum, so `lower_bound` is true; a district whose sectors are all withheld
 is absent. The `badge` is the strongest district's, unless another is extreme (`lq` ≥ `badge_lq` and `share` ≥
 `badge_share`); the label is the sector's own when its LQ is at least `specialty_lq`; Québec's government district is

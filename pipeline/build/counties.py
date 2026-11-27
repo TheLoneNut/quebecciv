@@ -57,7 +57,7 @@ def _field(key, label, fmt, unit, higher_is, source, description):
 def fields() -> list[dict]:
     out = [
         _field("geoid", "Code", "text", None, "neutral", "statcan_boundaries",
-               "Code à 4 chiffres de la division de recensement (province 24 + numéro de la MRC)."),
+               "Code à 4 chiffres de la division de recensement (24 pour le Québec + numéro de la MRC)."),
         _field("name", "MRC", "text", None, "neutral", "statcan_boundaries",
                "Nom de la municipalité régionale de comté ou du territoire équivalent (agglomération, communauté "
                "maritime, territoire équivalent)."),

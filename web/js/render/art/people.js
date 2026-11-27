@@ -292,7 +292,7 @@ export const CITIZEN_KINDS = {
     shapes: () => [...person(), ...badge([{ d: "M18.6 15.8l2.6 2.4h-.8v2.8h-3.6v-2.8h-.8Z", fill: "#3a2a14" }])],
   },
   other_state: {
-    label: "Né dans une autre province", row: "nativity", cloth: "#3a6a8a", accent: "#a8743a",
+    label: "Né ailleurs au Canada", row: "nativity", cloth: "#3a6a8a", accent: "#a8743a",
     shapes: () => person({
       front: [
         { d: rrect(14.4, 16.4, 6.8, 5.6, 0.8), fill: "accent", ink: true },

@@ -2,7 +2,7 @@
 
 ## Decisions confirmed with the user
 
-- **Scope:** the whole province of Quebec (not the city), on 10 km hexes. "States" are the 17 administrative regions, "counties" the 98 MRC.
+- **Scope:** the whole nation of Quebec (not the city), on 10 km hexes. "States" are the 17 administrative regions, "counties" the 98 MRC.
 - **Language:** all user-visible output in Québec French; code, identifiers, comments and docs in English.
 - **Data rules:** `null` = unknown, never 0; currency CAD; keep Karpathy's MIT copyright; StatCan Open Licence and CC BY sources are acceptable (credit via the Almanach); CC BY-NC data is not used.
 - **Method:** vertical slice first (world → cities → states and counties → browser), then land cover, lenses, counties columns, infrastructure, wonders, resources, districts, then checks and docs. Weak-data layers last.
@@ -12,7 +12,7 @@
 
 | usaciv | quebecciv |
 |---|---|
-| 25 km hexes, lower 48 | 10 km hexes, province of Quebec plus a 200 km margin |
+| 25 km hexes, lower 48 | 10 km hexes, nation of Quebec plus a 200 km margin |
 | 3,100 counties, 50 states, ~380 CBSA | 98 MRC, 17 regions, 32 CMA/CA |
 | ACS, BEA, BLS QCEW, NLCD, EIA, MSHA, FAA, USACE, NPS, IPEDS, ... | Statistics Canada, ISQ, NRCan, Transports Québec, MELCCFP, MCC (see data_sources.md) |
 | Yields from ACS job counts; Gold = BEA GDP | Yields from Census 2021 employed residents; Or = ISQ regional GDP |

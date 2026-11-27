@@ -42,7 +42,7 @@ docs/               DATA_CONTRACTS.md, SOURCE_MAPPING.md
 - **Projection:** Albers equal-area for Quebec (standard parallels 46° and 60° N, origin 44° N, central meridian 68.5° W).
   The parameters live in the `_world` interim (`projection`) so every builder uses the same one. The land-cover source reads
   NRCan's EPSG:3978 (Lambert conformal conic) through `LambertConformal` in `geo.py`.
-- **Map coordinates:** map km, origin top-left, y down. The map is 2010 × 2384 km including a 200 km margin around the province.
+- **Map coordinates:** map km, origin top-left, y down. The map is 2010 × 2384 km including a 200 km margin around the nation.
 - **Hex grid:** pointy-top, odd-r, index = `row * cols + col`; radius 10 km, 118 columns × 160 rows (18,880 cells, 5,720
   Quebec land). The hex math exists twice: `pipeline/core/hexgrid.py` and `web/js/hex.js`; change both together
   (`tests/test_hexgrid.py` compares them with a fixture from `tests/make_hex_fixture.py`).
