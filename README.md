@@ -1,4 +1,4 @@
-# quebecciv: the nation of Quebec as a strategy game, built from real data
+# [quebecciv](https://thelonenut.github.io/quebecciv/): the nation of Quebec as a strategy game, built from real data
 
 A visualizer (not a game) that draws the **real** nation of Quebec like a turn-based strategy map. It is a
 translation, into Quebec data and into Québec French, of Andrej Karpathy's MIT-licensed
