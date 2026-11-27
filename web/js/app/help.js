@@ -40,7 +40,7 @@ export function initHelp() {
       </section>`).join("")}</div>
     <p class="help-foot">Chaque chiffre provient de données publiques : ouvrez l'<b>Almanach</b> pour les sources.
       Le lien dans la barre d'adresse rouvre toujours cette vue exacte.
-      Code source : <a href="quebecciv-source.zip" download>quebecciv-source.zip</a> (licence MIT; voir le fichier README pour l'exécuter).</p>`;
+      Code source : <a href="https://github.com/TheLoneNut/quebecciv" target="_blank" rel="noopener">github.com/TheLoneNut/quebecciv</a> (licence MIT; voir le fichier README pour l'exécuter).</p>`;
 
   const close = () => {
     if (modal.hidden) return;
