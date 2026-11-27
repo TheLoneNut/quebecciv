@@ -1,0 +1,33 @@
+# Builders
+
+Run order (from `python -m pipeline list`): world → cities → counties → districts → infrastructure → lenses → resources → states → wonders → catalog.
+
+| Builder | Requires | Produces | What it does |
+|---|---|---|---|
+| `world` | statcan_boundaries, natural_earth, etopo, nrcan_landcover | `_world`, `world.json` | Grid, ownership (7 samples per hex), water classes, relief from ETOPO1, land cover (19 NRCan classes → 11 cover ids; `pct` shares; pasture null), rivers, tables with French names and rules |
+| `cities` | _world, statcan_boundaries, statcan_population, isq_gdp, statcan_industry | `cities.json`, `nation.json` | 32 cities; position = centroid of the largest population centre inside the CMA/CA; footprint = hexes with ≥4/7 samples inside the outline; yields from the census, Or from ISQ GDP; ranks, peers, growth, `pop_series`; nation.json |
+| `states` | same | `states.json` | 17 regions: census yields summed over MRC, ISQ GDP, ranks, label anchors, land shares |
+| `counties` | + statcan_census_cd, cities.json | `counties.json` | 98 MRC, column-oriented: population, density, growth, employment, 7 census columns (same formulas as the lenses), land shares, city, representative hex |
+| `lenses` | _world, statcan_boundaries, statcan_population, statcan_census_cd | `lenses.json` | 17 lenses. Each MRC value is spread over its hexes with the MRC's population (counted once); a hex mixing MRC shows the population-weighted mean (medians are approximations); an unsampled MRC goes to the hex of its centre (2401 is lost) |
+| `districts` | statcan_industry, _world, cities.json, world.json | `districts.json` | 8 districts from the 20 census sectors: location quotient vs Quebec, appearance rule, strength ranking, city-type badge, Port needs water (see the file's `rule` text) |
+| `infrastructure` | _world, mtq_*, statcan_boundaries, cities.json | `infrastructure.json` | Lines sampled every 4 km and turned into links between neighbouring hexes (never polylines); ports and airports placed by `Locator` |
+| `wonders` | _world, melccfp_parks, mcc_heritage, statcan_boundaries, cities.json | `wonders.json` | 4 rules: 15 largest national parks, 5 other park units, 14 declared heritage sites (by area), 12 hand-picked classified buildings |
+| `resources` | _world, nrcan_wind, nrcan_mines, ... | `resources.json` | Wind farms ≥ 100 MW (mean position of turbines) and critical-minerals mines (size unknown → value null) |
+| `catalog` | none (runs last) | `sources.json` | Almanach bibliography from the registry and manifests |
+
+Helpers (no `build()`): `yields.py` (the five yields, industry lines, ISQ GDP lines; Or = GDP), `growth.py` (`rate`, 25 % cap),
+`locator.py` (`Locator`: lon/lat → x, y, land cell within 2 rings, MRC, city, region; `covered_cells(shapes)`).
+
+## Rules and limits worth remembering
+
+- **Yields:** Nourriture (agriculture), Production (manufacturing + construction + mining), Or (GDP, null for AR), Science (professional/scientific/technical + information), Culture (arts, entertainment and recreation).
+  All but Or count employed *residents* (place of residence). See `yields.py` `YIELDS` and `nation.json` `yields`.
+- **Cities:** `median_income`, `median_rent`, `home_value`, `rent_burden` are always null (no city-level source wired; the MRC income table exists).
+- **Îles-de-la-Madeleine (MRC 2401):** no hex at 10 km. `counties.cell` is null; it is not placed on lenses (12,883 people, 0.14 %); the check reports 2 WARN for it.
+- **Nord-du-Québec (2499)** is one MRC and covers a large part of the map: its value dominates the northern hexes of every census lens.
+- **Region of a site** is the owner of its hex, which can differ from the real region of a building near a boundary.
+- **Districts:** employment by place of residence, 20 sectors, no pay or growth (`avg_pay`, `oty_pct` null). "Campus" includes primary and secondary schools (sector 61); "Port" is all transport and warehousing (48-49).
+- **Infrastructure:** no tonnage, no passengers; ports/airports are classified, not ranked by activity.
+- **Wonders:** parks are ranked by legal area, not visits (no open data). No university rule.
+- **Resources:** no hydroelectric stations (no open capacity per station).
+- **Each builder has `check(web_dir)`** (missing output = NOTE) and tests with small synthetic data (`tests/test_<area>.py`).

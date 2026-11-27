@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fr-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>quebecciv — le Québec comme un jeu de stratégie</title>
+  <meta name="description" content="Le vrai Québec dessiné comme une carte de jeu de stratégie 4X : terrain en hexagones, villes et rendements, lentilles et ressources, à partir de données publiques.">
+  <meta name="theme-color" content="#131e2a">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='31' fill='%23120d06'/%3E%3Ccircle cx='32' cy='32' r='29' fill='%23c9a45c'/%3E%3Ccircle cx='32' cy='32' r='24' fill='%230b3f9a'/%3E%3Cg fill='%23fff' transform='translate(11 11) scale(1.75)'%3E%3Cpath d='M12 0.9C10.3 3 9.3 5.4 9.5 8C9.7 10.2 10.6 11.8 12 13.2C13.4 11.8 14.3 10.2 14.5 8C14.7 5.4 13.7 3 12 0.9Z'/%3E%3Cpath d='M9.2 13.2C10.4 13.8 13.6 13.8 14.8 13.2L14.8 15.4L9.2 15.4Z'/%3E%3Cpath d='M10.3 13.8C10.2 10.6 8.6 8.2 5.8 7.6C3.4 7.1 1.7 8.9 1.9 11.3C2 13.2 3 14.8 4.6 15.5C4 14.2 4.1 12.9 5.2 12.1C6.6 11.1 8.4 11.6 9.3 13.1C9.6 13.5 9.9 13.7 10.3 13.8Z'/%3E%3Cpath d='M 13.7 13.8 C 13.8 10.6 15.4 8.2 18.2 7.6 C 20.6 7.1 22.3 8.9 22.1 11.3 C 22 13.2 21 14.8 19.4 15.5 C 20 14.2 19.9 12.9 18.8 12.1 C 17.4 11.1 15.6 11.6 14.7 13.1 C 14.4 13.5 14.1 13.7 13.7 13.8 Z'/%3E%3Cpath d='M5.2 14.9H18.8Q19.5 14.9 19.5 15.6V16.2Q19.5 16.9 18.8 16.9H5.2Q4.5 16.9 4.5 16.2V15.6Q4.5 14.9 5.2 14.9Z'/%3E%3Cpath d='M12 16.9C11.1 18.3 10.8 19.8 12 22.2C13.2 19.8 12.9 18.3 12 16.9Z'/%3E%3Cpath d='M10.6 16.9C8.8 17.2 6.9 18.4 6.2 20.3C5.7 21.7 6.6 22.7 7.9 22.4C7 21.6 7.3 20.4 8.7 19.6C9.4 19.2 10.2 19.1 10.9 19.2Z'/%3E%3Cpath d='M 13.4 16.9 C 15.2 17.2 17.1 18.4 17.8 20.3 C 18.3 21.7 17.4 22.7 16.1 22.4 C 17 21.6 16.7 20.4 15.3 19.6 C 14.6 19.2 13.8 19.1 13.1 19.2 Z'/%3E%3C/g%3E%3C/svg%3E">
+  <!-- Social cards. Crawlers need absolute URLs, so the canonical, og:url and image tags are left out until the site has an
+       address: add <link rel="canonical">, og:url, og:image (1200x630) and twitter:image with that address. -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_CA">
+  <meta property="og:site_name" content="quebecciv">
+  <meta property="og:title" content="Le Québec comme une carte de jeu de stratégie">
+  <meta property="og:description" content="L'économie réelle du Québec dessinée comme une carte de stratégie 4X : terrain en hexagones, villes et rendements, lentilles et ressources, à partir de données publiques (Statistique Canada, Statistique Québec, NOAA).">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Le Québec comme une carte de jeu de stratégie">
+  <meta name="twitter:description" content="L'économie réelle du Québec dessinée comme une carte de stratégie 4X, à partir de données publiques.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header id="topbar">
+    <div class="brand" title="Québec"><span class="brand-emblem" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" focusable="false"><g fill="#fff"><path d="M12 0.9C10.3 3 9.3 5.4 9.5 8C9.7 10.2 10.6 11.8 12 13.2C13.4 11.8 14.3 10.2 14.5 8C14.7 5.4 13.7 3 12 0.9Z"/><path d="M9.2 13.2C10.4 13.8 13.6 13.8 14.8 13.2L14.8 15.4L9.2 15.4Z"/><path d="M10.3 13.8C10.2 10.6 8.6 8.2 5.8 7.6C3.4 7.1 1.7 8.9 1.9 11.3C2 13.2 3 14.8 4.6 15.5C4 14.2 4.1 12.9 5.2 12.1C6.6 11.1 8.4 11.6 9.3 13.1C9.6 13.5 9.9 13.7 10.3 13.8Z"/><path d="M 13.7 13.8 C 13.8 10.6 15.4 8.2 18.2 7.6 C 20.6 7.1 22.3 8.9 22.1 11.3 C 22 13.2 21 14.8 19.4 15.5 C 20 14.2 19.9 12.9 18.8 12.1 C 17.4 11.1 15.6 11.6 14.7 13.1 C 14.4 13.5 14.1 13.7 13.7 13.8 Z"/><path d="M5.2 14.9H18.8Q19.5 14.9 19.5 15.6V16.2Q19.5 16.9 18.8 16.9H5.2Q4.5 16.9 4.5 16.2V15.6Q4.5 14.9 5.2 14.9Z"/><path d="M12 16.9C11.1 18.3 10.8 19.8 12 22.2C13.2 19.8 12.9 18.3 12 16.9Z"/><path d="M10.6 16.9C8.8 17.2 6.9 18.4 6.2 20.3C5.7 21.7 6.6 22.7 7.9 22.4C7 21.6 7.3 20.4 8.7 19.6C9.4 19.2 10.2 19.1 10.9 19.2Z"/><path d="M 13.4 16.9 C 15.2 17.2 17.1 18.4 17.8 20.3 C 18.3 21.7 17.4 22.7 16.1 22.4 C 17 21.6 16.7 20.4 15.3 19.6 C 14.6 19.2 13.8 19.1 13.1 19.2 Z"/></g></svg></span><span class="brand-text">Québec</span></div>
+    <div id="yields" class="yields" aria-label="Rendements du Québec"></div>
+    <div class="spacer"></div>
+    <div class="search" role="search">
+      <span class="search-ic" aria-hidden="true"></span>
+      <input id="search-input" type="search" placeholder="Rechercher une ville ou une région" autocomplete="off" spellcheck="false"
+        role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-results" aria-label="Rechercher une ville ou une région (/ ou Ctrl K)">
+      <kbd class="search-kbd" aria-hidden="true">/</kbd>
+    </div>
+    <div id="turn" class="turn"></div>
+    <div class="tb-buttons">
+      <button id="btn-share" class="btn" aria-haspopup="dialog" aria-expanded="false" aria-label="Partager cette vue" title="Partager : copier un lien ou télécharger une image"></button>
+      <button id="btn-help" class="btn btn-icon" aria-label="Aide : clavier et souris" title="Aide (?)"></button>
+      <button id="btn-pedia" class="btn" aria-label="Ouvrir l'Almanach" title="Ce que veut dire chaque chiffre et d'où il vient"></button>
+    </div>
+  </header>
+
+  <canvas id="map" role="img" aria-label="Carte du Québec en hexagones"></canvas>
+
+  <div id="tooltip" class="tooltip" hidden></div>
+  <aside id="city-panel" class="panel" hidden role="region" aria-label="Détails"></aside>
+
+  <div id="lens-area">
+    <div id="lens-picker" class="panel lens-picker" hidden role="dialog" aria-label="Choisir une lentille"></div>
+    <div id="legend" class="panel legend" hidden role="group" aria-label="Légende de la lentille"></div>
+    <div id="lens-dock" class="panel lens-dock" role="toolbar" aria-label="Lentilles de la carte">
+      <button id="btn-res" class="lens-btn res-toggle" aria-pressed="true" aria-label="Ressources sur les tuiles (R)" title="Afficher ou masquer les ressources sur les tuiles (R)" hidden></button>
+      <div id="lens-quick" class="lens-quick"></div>
+      <button id="btn-lenses" class="lens-btn lens-more" aria-haspopup="dialog" aria-expanded="false" aria-controls="lens-picker"></button>
+    </div>
+  </div>
+
+  <div id="minimap-wrap" class="panel"><canvas id="minimap" aria-label="Minicarte : cliquer pour s'y rendre" role="img"></canvas></div>
+  <button id="btn-minimap" class="panel minimap-toggle" aria-pressed="false" aria-controls="minimap-wrap" aria-label="Afficher la minicarte"></button>
+
+  <div id="search-results" class="panel search-results" role="listbox" aria-label="Résultats de la recherche" hidden></div>
+  <div id="share-pop" class="panel share-pop" role="dialog" aria-label="Partager" hidden></div>
+  <div id="yield-report" class="panel yield-report" role="dialog" aria-label="Rapport provincial" tabindex="-1" hidden></div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <div id="announce" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <div id="pedia" class="modal" hidden>
+    <div class="modal-card panel" role="dialog" aria-modal="true" aria-label="Almanach">
+      <button class="close icon-btn" data-close aria-label="Fermer l'Almanach">✕</button>
+      <nav id="pedia-nav" aria-label="Pages de l'Almanach"></nav>
+      <article id="pedia-body"></article>
+    </div>
+  </div>
+
+  <div id="help" class="modal" hidden>
+    <div class="help-card panel" role="dialog" aria-modal="true" aria-labelledby="help-title"></div>
+  </div>
+
+  <div id="loading">Reconnaissance du territoire…</div>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
