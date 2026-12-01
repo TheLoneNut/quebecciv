@@ -16,6 +16,9 @@ WFS = ("https://ws.mapserver.transports.gouv.qc.ca/swtq?service=wfs&version=2.0.
        "&srsname=EPSG:4326&outputformat=geojson&typename=")
 LICENSE = "Creative Commons Attribution 4.0 (CC-BY)"
 RAMP = re.compile(r"^(Sortie|Entrée|Bretelle|Échangeur|Voie de service)", re.I)
+# Segment status: A active; T and R carry the highways that are open but flagged transitional or under works (the last 12 km of
+# A-50 east of Mirabel, parts of A-85, A-40, A-25); F is closed. Dropping T and R cut real highways short of their junctions.
+OPEN_STATUS = {"A", "T", "R"}
 
 
 def _xy(coords):
@@ -53,7 +56,8 @@ class MtqRoads(_Mtq):
         homepage="https://www.donneesquebec.ca/recherche/dataset/reseau-routier-rtss",
         license=LICENSE,
         description="Tronçons du réseau routier supérieur avec leur classification fonctionnelle (autoroute, route "
-        "nationale, régionale, collectrice...). La carte garde les autoroutes et les routes nationales actives.",
+        "nationale, régionale, collectrice...). La carte garde les autoroutes et les routes nationales ouvertes (actives, " 
+        "transitoires ou en travaux; les segments fermés sont écartés).",
         used_for=["Autoroutes et routes nationales sur la carte"],
     )
 
@@ -63,7 +67,7 @@ class MtqRoads(_Mtq):
             p = f["properties"]
             newest = max(newest, str(p.get("dah_cretn") or ""))
             cls = {"Autoroute": 0, "Nationale": 1}.get(p.get("des_clasf_"))
-            if cls is None or p.get("sta_sous_r") != "A" or RAMP.match(p.get("nom_sous_r") or ""):
+            if cls is None or p.get("sta_sous_r") not in OPEN_STATUS or RAMP.match(p.get("nom_sous_r") or ""):
                 continue
             digits = re.sub(r"\D", "", p.get("num_route") or "")
             lines = _lines(f["geometry"])

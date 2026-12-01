@@ -453,8 +453,9 @@ Lines are never shipped as polylines: each line is sampled every 4 km, mapped to
 neighbouring cells becomes a link (`pipeline/build/infrastructure.py`). A sample in a water or foreign hex that touches Quebec
 land is moved onto the nearest of those land hexes (a coast road often sits in a hex that is mostly sea), and a link may cross
 up to 3 non-land cells between two land cells (a bridge, a causeway); a longer stretch, or a line leaving the province, is
-cut at the shore. Roads: all active autoroutes (class 0) and
-national routes (class 1) of the ministry's RTSS network; a national-route link that already carries an autoroute is
+cut at the shore. A line that ends as a dead end within 20 km of another road, and within 2 hexes of one of its cells, is joined to it
+(an interchange whose ramps are not drawn, a route ending on a highway), never to another segment of its own route. Roads: all open autoroutes (class 0) and
+national routes (class 1) of the ministry's RTSS network (status A active, T transitional, R under works; F closed is left out); a national-route link that already carries an autoroute is
 dropped. Rail: operating main tracks; tier 0 = essential or important sections and any passenger line. Ports: vocation
 commercial, industrial, regional distribution or ferry (`type` is the ministry's vocation), or a federal `designation`
 (port authority, public port, ...). Airports: the ministry's "airport" infrastructure type (`hub` "M" = major in its

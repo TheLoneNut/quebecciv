@@ -12,6 +12,10 @@ the shore). A line then only keeps the links between Quebec land cells, plus the
 water or foreign hex that the line really crosses: a bridge, a causeway, a coast road whose hex counts as water) that has
 Quebec land at both ends. A longer stretch, or one with land on one side only (a line leaving the province), is dropped.
 
+Junctions: a line that ends as a dead end within WELD_KM of another line (an interchange whose ramps are not drawn, a route
+ending on a highway) is joined to that line when its nearest cell is at most WELD_HEXES hexes away, so the two do not stop
+one hex short of each other.
+
 Roads: every active autoroute (class 0) and national route (class 1) of the ministry's RTSS network; a national-route
 link that already carries an autoroute is dropped. Rail: operating main tracks; tier 0 = essential or important
 sections and any passenger line, tier 1 = the others. Ports: every installation with a commercial, industrial,
@@ -38,6 +42,8 @@ PRODUCES = ["infrastructure.json"]
 
 SAMPLE_KM = 4.0
 MAX_BRIDGE = 3  # non-land cells a road or track may cross between two land cells
+WELD_KM = 20.0  # a line's end this close to another line (about one hex and a bit) is a junction the data left out
+WELD_HEXES = 2  # ... and is joined to it when the other line's nearest cell is at most this many hexes away
 SITE_RINGS = 2
 ROAD_CLASSES = [{"id": "autoroute", "name": "Autoroute"}, {"id": "nationale", "name": "Route nationale"}]
 RAIL_TIERS = [{"id": "main", "name": "Voie principale"}, {"id": "secondary", "name": "Voie secondaire"}]
@@ -200,26 +206,108 @@ def _bridged(pairs: list[tuple[int, int]], owner: list[int]) -> list[tuple[int, 
 # ------------------------------------------------------------------ roads and rail
 
 
-def build_roads(grid, proj, owner, roads):
+def _point_segment(px, py, x0, y0, x1, y1):
+    """(distance, nearest x, nearest y) from a point to a segment."""
+    dx, dy = x1 - x0, y1 - y0
+    length = dx * dx + dy * dy
+    t = 0.0 if length == 0 else max(0.0, min(1.0, ((px - x0) * dx + (py - y0) * dy) / length))
+    qx, qy = x0 + t * dx, y0 + t * dy
+    return math.hypot(px - qx, py - qy), qx, qy
+
+
+def weld(grid: HexGrid, owner, snap, items, feat_cells, links) -> list[tuple[int, int, int]]:
+    """Extra (a, b, item) links where a line ends within WELD_KM of another line without a link that joins them.
+
+    A line's end that is a dead end of the link graph (at most one link) and lies within WELD_KM of another item's line is
+    joined to that item's nearest cell, if it is at most WELD_HEXES hexes away: the junction (an interchange whose ramps are not
+    drawn, a route ending on a highway) falls in the hex beside the highway's, so the two lines stopped one hex short."""
+    deg = Counter()
+    on_cell: dict[int, set[int]] = defaultdict(set)  # the items whose links touch a cell
+    for (a, b), fis in links.items():
+        deg[a] += 1
+        deg[b] += 1
+        on_cell[a].update(fis)
+        on_cell[b].update(fis)
+    index = defaultdict(list)  # 5 km buckets of segments
+    B = 5.0
+    for fi, it in enumerate(items):
+        for pts in it["lines"]:
+            for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+                seg = (fi, x0, y0, x1, y1)
+                for gx in range(int(min(x0, x1) // B), int(max(x0, x1) // B) + 1):
+                    for gy in range(int(min(y0, y1) // B), int(max(y0, y1) // B) + 1):
+                        index[(gx, gy)].append(seg)
+    extra = []
+    for fi, it in enumerate(items):
+        for pts in it["lines"]:
+            for ex, ey in (pts[0], pts[-1]):
+                c = grid.cell_at(ex, ey)
+                if c < 0:
+                    continue
+                d = snap(c, ex, ey)
+                if owner[d] < 0 or deg[d] >= 2:
+                    continue
+                # another road within WELD_KM of the end: not the same road's other segments or carriageway, and not a line that
+                # already reaches this hex
+                close, seen = False, set()
+                reach = math.ceil(WELD_KM / B)
+                for gx in range(int(ex // B) - reach, int(ex // B) + reach + 1):
+                    for gy in range(int(ey // B) - reach, int(ey // B) + reach + 1):
+                        for seg in index.get((gx, gy), ()):
+                            fj = seg[0]
+                            if fj == fi or id(seg) in seen or d in feat_cells.get(fj, ()):
+                                continue
+                            seen.add(id(seg))
+                            if it.get("group") is not None and items[fj].get("group") == it["group"]:
+                                continue
+                            if _point_segment(ex, ey, *seg[1:])[0] <= WELD_KM:
+                                close = True
+                if not close:
+                    continue
+                # the cell to join: a cell of the link graph within WELD_HEXES hexes, nearest to the end, that only other roads use
+                near = [t for t in on_cell if t != d and hex_distance(grid, d, t) <= WELD_HEXES
+                        and all(items[fj].get("group") is None or items[fj].get("group") != it.get("group") for fj in on_cell[t])
+                        and math.dist(grid.center(*grid.col_row(t)), (ex, ey)) <= WELD_KM + grid.radius]
+                if not near:
+                    continue
+                t = min(near, key=lambda t: math.dist(grid.center(*grid.col_row(t)), (ex, ey)))
+                path = hex_walk(grid, d, t)
+                pairs = [(u, v) for u, v in zip(path, path[1:]) if u != v]
+                for u, v in _bridged(pairs, owner):
+                    extra.append((min(u, v), max(u, v), fi))
+                    deg[u] += 1
+                    deg[v] += 1
+    return extra
+
+
+def _network(grid, owner, items) -> dict[tuple[int, int], list[int]]:
+    """{(a, b): [indices of the items whose line makes that link]} for the items {value, name, lines (projected)}."""
     snap = snap_to_land(grid, owner)
-    cls_of = defaultdict(lambda: 9)
-    names = defaultdict(Counter)
+    links: dict[tuple[int, int], list[int]] = defaultdict(list)
+    feat_cells: dict[int, set[int]] = defaultdict(set)
+    for fi, it in enumerate(items):
+        for pts in it["lines"]:
+            for run in sample_cells(grid, pts, snap=snap):
+                for a, b in links_of(grid, run, owner):
+                    links[(a, b)].append(fi)
+                    feat_cells[fi].update((a, b))
+    for a, b, fi in weld(grid, owner, snap, items, feat_cells, links):
+        links[(a, b)].append(fi)
+    return links
+
+
+def build_roads(grid, proj, owner, roads):
+    items = []
     for f in roads:
         cls = f["class"]
         name = None if f["route"] is None else (f"A-{f['route']}" if cls == 0 else f"R-{f['route']}")
-        for line in f["lines"]:
-            pts = [proj(lon, lat) for lon, lat in line]
-            for run in sample_cells(grid, pts, snap=snap):
-                for a, b in links_of(grid, run, owner):
-                    if cls < cls_of[(a, b)]:
-                        cls_of[(a, b)] = cls
-                        names[(a, b)].clear()
-                    if cls == cls_of[(a, b)] and name:
-                        names[(a, b)][name] += 1
+        items.append({"value": cls, "name": name, "group": f["route"],
+                      "lines": [[proj(lon, lat) for lon, lat in line] for line in f["lines"]]})
     out = []
-    for (a, b), cls in sorted(cls_of.items()):
-        nm = min(names[(a, b)], key=_route_key) if names[(a, b)] else None
-        out.append([a, b, cls, nm])
+    for (a, b), fis in sorted(_network(grid, owner, items).items()):
+        cls = min(items[fi]["value"] for fi in fis)
+        names = Counter(items[fi]["name"] for fi in fis if items[fi]["value"] == cls and items[fi]["name"])
+        out.append([a, b, cls, min(names, key=_route_key) if names else None])
     return out
 
 
@@ -229,15 +317,8 @@ def _route_key(name: str) -> tuple:
 
 
 def build_rail(grid, proj, owner, rail):
-    snap = snap_to_land(grid, owner)
-    tier_of = {}
-    for f in rail:
-        for line in f["lines"]:
-            pts = [proj(lon, lat) for lon, lat in line]
-            for run in sample_cells(grid, pts, snap=snap):
-                for a, b in links_of(grid, run, owner):
-                    tier_of[(a, b)] = min(f["tier"], tier_of.get((a, b), 9))
-    return [[a, b, t] for (a, b), t in sorted(tier_of.items())]
+    items = [{"value": f["tier"], "name": None, "group": None, "lines": [[proj(lon, lat) for lon, lat in line] for line in f["lines"]]} for f in rail]
+    return [[a, b, min(items[fi]["value"] for fi in fis)] for (a, b), fis in sorted(_network(grid, owner, items).items())]
 
 
 # ------------------------------------------------------------------ sites
@@ -457,3 +538,4 @@ def check(web_dir: Path) -> list[tuple[str, str]]:
     if size > 300_000:
         out.append(("WARN", f"infrastructure.json is {size / 1e3:.0f} kB (eager files should stay under ~300 kB)"))
     return out
+

@@ -111,6 +111,31 @@ class RoadsTest(unittest.TestCase):
         self.assertIn(snap(wet, x, y), GRID.neighbours(wet))
         self.assertEqual(snap(land[0], 1.0, 1.0), land[0])  # a land hex stays as it is
 
+    def test_a_route_that_stops_one_hex_short_of_another_is_joined_to_it(self):
+        owner = [0] * GRID.size
+        y5 = centre(GRID.index(0, 5))[1]
+        x4, y4 = centre(GRID.index(6, 4))
+        road = {"class": 0, "route": 20, "lines": [[(1.0, y5), (190.0, y5)]]}
+        # a national route coming down from the north that ends in the hex above the autoroute's row, one hex short of it
+        spur = {"class": 1, "route": 138, "lines": [[(x4, 1.0), (x4, y4)]]}
+        roads = infra.build_roads(GRID, IdentityProj(), owner, [road, spur])
+        end = GRID.cell_at(x4, y4)
+        joined = [r for r in roads if end in r[:2] and GRID.col_row(r[0] if r[1] == end else r[1])[1] == 5]
+        self.assertTrue(joined, "the spur must reach the autoroute's row")
+        # the same route cannot join itself (its other carriageway runs beside it)
+        twin = {"class": 1, "route": 20, "lines": [[(x4, 1.0), (x4, y4)]]}
+        roads = infra.build_roads(GRID, IdentityProj(), owner, [road, twin])
+        self.assertFalse([r for r in roads if end in r[:2] and GRID.col_row(r[0] if r[1] == end else r[1])[1] == 5])
+
+    def test_a_far_route_end_is_left_alone(self):
+        owner = [0] * GRID.size
+        y8 = centre(GRID.index(0, 8))[1]
+        x1, y1 = centre(GRID.index(6, 1))
+        roads = infra.build_roads(GRID, IdentityProj(), owner, [
+            {"class": 0, "route": 20, "lines": [[(1.0, y8), (190.0, y8)]]},
+            {"class": 1, "route": 138, "lines": [[(x1, 1.0), (x1, y1)]]}])  # six rows away: no junction
+        self.assertFalse([r for r in roads if r[2] == 1 and any(GRID.col_row(c)[1] >= 7 for c in r[:2])])
+
     def test_route_name_order(self):
         self.assertEqual(min(["A-440", "A-40", "A-5"], key=infra._route_key), "A-5")
 
