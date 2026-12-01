@@ -39,7 +39,7 @@
 - Census 2021 counts are randomly rounded to multiples of 5; the reference week (May 2021) was under pandemic restrictions; 2020 income includes pandemic benefits.
 - The Culture advisor still contains usaciv sections (faith, amenities, disasters) that render nothing without their lenses/files.
 - The browser's `fort`, `range` and `route` layers and the `university` wonder kind remain in the code with no Quebec data.
-- The folder is not a git repository (no commits yet).
+- CI only deploys `web/` to GitHub Pages and GitLab Pages; nothing runs the tests or `pipeline check` automatically.
 
 ## Ideas
 

@@ -58,7 +58,7 @@ quebecciv draws the real nation of Quebec as a hex strategy map (a Quebec transl
 
 ## Things not in the repo
 <!-- tags: tooling -->
-No CI config, linter config, formatter config, git hooks, `package.json`, or JavaScript test runner was found. The only JavaScript test is the trailer MP4 self-test in `web/dev/trailer/mp4.test.js`. The generated `quebecciv.zip`, `dist/`, `out/`, `data/raw/` and `data/interim/` are git-ignored.
+No linter config, formatter config, git hooks, `package.json`, or JavaScript test runner was found. The only CI is deployment of `web/` (`.github/workflows/static.yml` on push to `main`, `.gitlab-ci.yml` on the default branch); nothing runs tests or `pipeline check`. The only JavaScript test is the trailer MP4 self-test in `web/dev/trailer/mp4.test.js`. The generated `quebecciv.zip`, `dist/`, `out/`, `data/raw/` and `data/interim/` are git-ignored.
 
 ## Custom Instructions
 <!-- This section is for human and agent-maintained operational knowledge.
