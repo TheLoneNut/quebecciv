@@ -309,7 +309,7 @@ async function main() {
   })();
   // Portrait phones: the whole country would be a thin strip between big bands of fog, so start closer in.
   const isPortraitPhone = () => cam.w <= 700 && cam.h > cam.w * 1.15;
-  const PORTRAIT_ZOOM = 1.3; // the country fills the width (Maine and Washington crop a little; banners stay on screen)
+  const PORTRAIT_ZOOM = 1.3; // the country fills the width (the far edges of the land crop a little; banners stay on screen)
   // The scale that frames the whole land in the visible area (URL zoom levels are relative to it).
   const fitIn = (a, padFrac = 0.1) => {
     const padX = Math.min(HOME_PAD_X, (a.x1 - a.x0) * padFrac);

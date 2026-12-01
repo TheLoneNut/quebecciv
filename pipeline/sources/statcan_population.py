@@ -5,8 +5,8 @@
 * 17-10-0152-01: census divisions (= the MRCs and equivalent territories)
 * 17-10-0005-01: Quebec as a whole
 
-All ages, both genders. One consistent series on today's borders, so growth compares like with like (the same idea as
-the US Census population estimates). Only the areas in Quebec, or touching it, are kept in the interim.
+All ages, both genders. One consistent series on today's borders, so growth compares like with like. Only the areas
+in Quebec, or touching it, are kept in the interim.
 """
 
 import csv

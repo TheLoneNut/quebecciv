@@ -1,5 +1,5 @@
-// Map-art extension: tile improvements (Interstates and major highways, railroads, ports, airports),
-// military forts and restricted ground, wonders and protected land, and freight trade routes, each as a static layer
+// Map-art extension: tile improvements (motorways and major highways, railroads, ports, airports), wonders and
+// protected land, each as a static layer
 // drawn into the cached map (nothing animates; an idle map draws no frames), with a switch in the "Map" menu.
 //
 // Data: infrastructure.json and wonders.json (loaded eagerly by main.js right after the first frame; app.loadData

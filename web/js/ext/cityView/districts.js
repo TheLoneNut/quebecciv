@@ -1,5 +1,5 @@
-// City View "Districts": the metro's real industry specialisation (districts.json, BLS QCEW) as strategy-game
-// districts, plus the Encampment tier from military.json (installations + armed-forces residents).
+// City View "Districts": the metro's real industry specialisation (districts.json, Census 2021 sectors) as strategy-game
+// districts, plus the Encampment tier from military.json when that file exists (it has no Quebec data yet).
 //
 //   cityDistricts(ddata, mil, id) → [district]   the metro's districts, strongest first, each with what the dock and
 //                                                the map plaques need ({id, name, short, color, icon, lq, emp, …})

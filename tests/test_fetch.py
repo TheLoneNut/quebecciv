@@ -55,7 +55,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 self.close_connection = True
                 return
             return self._send(200, BODY)
-        if path == "/table":  # sorted, pipe-delimited like an ACS table
+        if path == "/table":  # sorted, pipe-delimited like a national census table
             body = b"GEO_ID|X\n0400000US01|1\n0500000US0101|2\n0500000US0103|3\n0600000US0100|4\n" + b"9" * 10000
             return self._send(200, body, "text/plain")
         if path in ("/cut-table", "/cut-table-once"):  # declares 500 bytes, hangs up inside the block
@@ -71,7 +71,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self._send(200, b"GEO_ID|X\n0400000US01|1\n0500000US0101|2\n", "text/plain")
         if path == "/flaky-table":
             return self._send(503) if n == 1 else self._send(200, b"GEO_ID|X\n0500000US0101|2\n", "text/plain")
-        if path == "/nohead":  # like EIA: HEAD is refused, a ranged GET works
+        if path == "/nohead":  # a server that refuses HEAD: a ranged GET works
             if self.command == "HEAD":
                 return self._send(503)
             return self._send(206 if "Range" in self.headers else 200, BODY[:1])

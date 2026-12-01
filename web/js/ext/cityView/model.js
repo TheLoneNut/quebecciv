@@ -39,7 +39,7 @@ export const LAND = [
 const sum = (o) => Object.values(o || {}).reduce((a, v) => a + (Number.isFinite(v) ? v : 0), 0);
 const HEX_AREA = (R) => (3 * Math.sqrt(3) / 2) * R * R; // km² of one hex
 
-/** Industries by jobs (ACS C24030, where residents work) with location quotients vs the nation. */
+/** Industries by jobs (Census 2021, employed residents where they live) with location quotients vs the nation. */
 export function jobIndustries(city, nation) {
   const n = nation.nation;
   const total = city.employed || sum(city.jobs) || 1;
@@ -58,7 +58,7 @@ export function jobIndustries(city, nation) {
     .sort((a, b) => b.jobs - a.jobs);
 }
 
-/** GDP by industry (BEA CAGDP2) with shares and location quotients vs U.S. GDP shares. */
+/** GDP by industry (ISQ regional GDP) with shares and location quotients vs Québec's GDP shares. */
 export function gdpIndustries(city, nation) {
   const g = city.gdp_by_industry;
   const ng = nation.nation.gdp_by_industry || {};
@@ -152,8 +152,8 @@ export function buildModel(app, city) {
     };
   });
 
-  // Industries (ACS) and GDP by industry (BEA). The map's districts are the real ones from districts.json (BLS
-  // QCEW), placed by placeDistricts() once that file arrives; until then there are none.
+  // Industries (Census 2021) and GDP by industry (ISQ). The map's districts are the real ones from districts.json
+  // (Census 2021 sectors), placed by placeDistricts() once that file arrives; until then there are none.
   const inds = jobIndustries(city, nation);
   const gdpInds = gdpIndustries(city, nation);
   // District plaques go on footprint hexes near the centre that have no resource site and no other city; the rest

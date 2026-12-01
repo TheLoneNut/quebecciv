@@ -106,7 +106,7 @@ class PlanningTest(unittest.TestCase):
 
     def test_output_paths(self):
         self.assertEqual(cli.output_path("_world"), self.root / "interim" / "_world.json")
-        self.assertEqual(cli.output_path("acs_5yr"), self.root / "interim" / "acs_5yr.json")
+        self.assertEqual(cli.output_path("statcan_population"), self.root / "interim" / "statcan_population.json")
         self.assertEqual(cli.output_path("world.json"), self.root / "web" / "world.json")
 
     def test_helper_files(self):

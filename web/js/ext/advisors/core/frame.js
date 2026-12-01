@@ -4,9 +4,9 @@
 // of the screen that is really free (whether or not app.visibleArea() already accounts for docks) and fit world
 // boxes into it:
 //   mapArea(app)                  → {x0, y0, x1, y1} css px of map not under the top bar, docks or a sheet
-//   landBox(app)                  → km bbox of the lower 48 (cached)
+//   landBox(app)                  → km bbox of Quebec's land (cached)
 //   frameBox(app, box, opts)      fly so the km box fits the free area (opts: pad, maxScale, ms)
-//   frameNation(app)              the whole country beside the dock
+//   frameNation(app)              the whole nation of Quebec beside the dock
 //   focusPoint(app, x, y, scale)  centre a km point in the free area
 //   hiddenShare(app, box)         0..1: how much of the box is off the free area (at the camera's destination)
 //   frameIfHidden(app, box, k)    frameBox when more than k (default 30%) of the box is hidden

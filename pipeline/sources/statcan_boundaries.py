@@ -4,7 +4,7 @@ The www12.statcan.gc.ca zip downloads refuse scripted requests (HTTP 403), so th
 ESRI REST service as GeoJSON. Quebec's 17 economic regions (ER) are the 17 administrative regions, and the census
 divisions (CD) are the MRCs and equivalent territories (98 in Quebec).
 
-The interim keeps the shape of the old US `census_boundaries` source (`states`, `counties`) so builders can switch
+The interim keeps the shape of the earlier `census_boundaries` source (`states`, `counties`) so builders can switch
 over one at a time. Here a "state" is an administrative region and a "county" is a census division (MRC).
 """
 

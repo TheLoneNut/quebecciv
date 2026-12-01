@@ -18,7 +18,8 @@ R_EARTH_KM = 6371.0088
 
 
 class Albers:
-    """Albers equal-area conic, standard USGS parameters for the lower 48."""
+    """Albers equal-area conic. The defaults are the classic USGS parameters for the lower 48, kept as a generic example:
+    quebecciv's own map projection is `MapProjection`, built from the parameters stored in the `_world` interim."""
 
     def __init__(self, lat1=29.5, lat2=45.5, lat0=37.5, lon0=-96.0):
         p1, p2, p0 = map(math.radians, (lat1, lat2, lat0))
@@ -45,7 +46,8 @@ class AlbersEllipsoid:
     """Ellipsoidal Albers equal-area (Snyder 1987, eqs. 14-3..14-6), output in metres.
 
     Defaults are EPSG:5070 (NAD83 / Conus Albers): GRS80, lat0 23, lon0 -96,
-    standard parallels 29.5 and 45.5. Used to look up rasters such as NLCD.
+    standard parallels 29.5 and 45.5, kept as a generic example. quebecciv reads its rasters in EPSG:3978 with
+    `LambertConformal`.
     """
 
     def __init__(self, lat1=29.5, lat2=45.5, lat0=23.0, lon0=-96.0, a=6378137.0, inv_f=298.257222101):

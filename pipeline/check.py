@@ -34,7 +34,6 @@ from .core.paths import INTERIM, WEB_DATA
 # land-share formula, so this mainly catches dropped or double-counted people.
 CONSERVATION_TOLERANCE = 0.005
 LENS_NULL_WARN = 0.05  # share of land cells with a null lens value
-CONUS_EXCLUDE = {"02", "15", "60", "66", "69", "72", "78"}  # AK, HI, territories
 
 REQUIRED = ["world.json", "cities.json", "states.json", "nation.json", "lenses.json", "sources.json"]
 OPTIONAL = ["resources.json", "counties.json"]
@@ -319,7 +318,7 @@ def check_cities(r: Report, cities, ctx: dict | None, yield_keys=YIELD_KEYS) -> 
         r.fail("cities.json: not sorted by population, descending")
     capitals = [c.get("name") for c in cities if c.get("capital") is True]
     if len(capitals) != 1:
-        r.warn(f"cities.json: expected exactly one capital (Washington), found {capitals}")
+        r.warn(f"cities.json: expected exactly one capital (Québec), found {capitals}")
     n = ctx["n"] if ctx else None
     abbrs = {s.get("abbr") for s in ctx["states"] if isinstance(s, dict)} if ctx and ctx["states"] else None
     for c in cities:
@@ -733,7 +732,7 @@ def county_population(pop_interim: dict, geoids) -> dict[str, float]:
 
 
 def quality_density(r: Report, ctx: dict, lenses: dict, samples, county_pop: dict[str, float]) -> float | None:
-    """Σ density × land area over land cells vs the ACS total of the map's counties. Returns the ratio."""
+    """Σ density × land area over land cells vs the population total of the map's MRC. Returns the ratio."""
     dens = next((l for l in lenses.get("lenses", []) if isinstance(l, dict) and l.get("id") == "density"), None)
     if not dens or not isinstance(dens.get("values"), list) or len(dens["values"]) != ctx["n"] or not ctx["owner"]:
         r.note("density conservation: no usable density lens")
@@ -749,9 +748,9 @@ def quality_density(r: Report, ctx: dict, lenses: dict, samples, county_pop: dic
         s = samples[i] if samples and i < len(samples) else None
         land = sum(1 for k in s if k >= 0) / len(s) if s else 1.0
         total += v * hex_area * land
-    acs_total = sum(county_pop.values())
-    ratio = total / acs_total
-    msg = (f"density conservation: Σ density × land area = {total / 1e6:.1f}M vs the MRC population total {acs_total / 1e6:.1f}M "
+    county_total = sum(county_pop.values())
+    ratio = total / county_total
+    msg = (f"density conservation: Σ density × land area = {total / 1e6:.1f}M vs the MRC population total {county_total / 1e6:.1f}M "
            f"({ratio:.2%}; tolerance ±{CONSERVATION_TOLERANCE:.1%}; land share {'from _world samples' if samples else 'assumed 1'})")
     (r.ok if abs(ratio - 1) <= CONSERVATION_TOLERANCE else r.warn)(msg)
     return ratio
@@ -772,7 +771,7 @@ def quality_cities(r: Report, ctx: dict, cities: list) -> None:
 
 def quality_null_yields(r: Report, name: str, rows: list, published: dict | None = None) -> None:
     """Null and zero yields. A zero is a WARN (a stand-in for unknown?) unless `published`
-    ({row id: {yield key: value}}, recomputed from the ACS interim) shows the source said 0 too."""
+    ({row id: {yield key: value}}, recomputed from the census interim) shows the source said 0 too."""
     nulls, zeros, confirmed = Counter(), Counter(), Counter()
     for row in rows:
         src = (published or {}).get(row.get("id")) or {}
@@ -1008,11 +1007,11 @@ def run(web_dir: Path = WEB_DATA, interim_dir: Path = INTERIM, quiet: bool = Fal
         return r
     wi = _interim(interim_dir, "_world")
     world_interim = wi.get("data") if wi else None
-    acs5 = _interim(interim_dir, "statcan_population")
+    pop_interim = _interim(interim_dir, "statcan_population")
     gaz = _interim(interim_dir, "statcan_boundaries")
     geoids = [c.get("geoid") for c in ctx["counties"] if isinstance(c, dict)]
     geoids = [g for g in geoids if isinstance(g, str)]
-    county_pop = county_population(acs5, geoids) if acs5 else {}
+    county_pop = county_population(pop_interim, geoids) if pop_interim else {}
     samples = world_interim.get("county_samples") if world_interim else None
     ratio = None
     if isinstance(docs["lenses.json"], dict):
