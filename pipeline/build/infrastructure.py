@@ -356,7 +356,7 @@ def check(web_dir: Path) -> list[tuple[str, str]]:
         if b not in grid.neighbours(a):
             return "not neighbours"
         if len(owner) == n and owner[a] < 0 and owner[b] < 0:
-            return "no US land end"
+            return "no Quebec land end"
         if not 0 <= c < ncls:
             return "class"
         return None
@@ -379,7 +379,7 @@ def check(web_dir: Path) -> list[tuple[str, str]]:
         for s in doc[key]:
             c = s.get("cell")
             if not isinstance(c, int) or not 0 <= c < n or (len(owner) == n and owner[c] < 0):
-                probs.append(f"{s.get('id')}: cell {c!r} is not US land")
+                probs.append(f"{s.get('id')}: cell {c!r} is not Quebec land")
                 continue
             if any(s.get(k) is not None and not isinstance(s.get(k), (int, float)) for k in num_keys):
                 probs.append(f"{s.get('id')}: non-numeric value")

@@ -1,8 +1,7 @@
 // Trailer overlays, drawn in output pixels (1920×1080) on top of the rendered map: title and end cards, captions,
-// chips, the lens legend, the City View panel and the moving caravans on trade routes. Canvas 2D only, using the
-// app's own icon and citizen painters.
+// chips, the lens legend, the City View panel and the hydro-station bubbles. Canvas 2D only, using the app's own
+// icon painter.
 import { drawIcon, hasIcon } from "../../js/icons.js";
-import { drawCitizen } from "../../js/render/art/people.js";
 
 export const SERIF = '"Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif';
 export const SANS = '-apple-system, "Helvetica Neue", "Segoe UI", system-ui, sans-serif';
@@ -357,8 +356,9 @@ export function pulseRing(ctx, x, y, r, alpha, t) {
 
 /**
  * The city "screen": a right-hand panel in the style of the app's City View dock.
- * P = {name, full, badge: {label, color, icon}, stats: [[value, label]], rows: [{label, figs: [kind…], hi: kind,
- *      ratio}], highlight (what the glowing figures are), districts: [{icon, name, line}], source}
+ * P = {name, full, badge: {label, color, icon}, stats: [[value, label]],
+ *      mix: {note, rows: [{label, ratio, parts: [{share 0..1, color}]}], legend: [{label, color}]},
+ *      districts: [{icon, name, line}], source}
  * slide: 0..1 (slides in from the right).
  */
 export function cityPanel(ctx, W, H, P, alpha, slide, tt) {
@@ -385,12 +385,23 @@ export function cityPanel(ctx, W, H, P, alpha, slide, tt) {
   let cy = y + 92;
   ctx.textAlign = "left";
   ctx.textBaseline = "alphabetic";
-  goldText(ctx, P.name.toUpperCase(), px, cy, 64, { align: "left", track: 0.08 });
+  // the badge is measured first: a long name shrinks so that it never runs into it
+  let bw = 0;
+  if (P.badge) {
+    ctx.font = `bold 26px ${SANS}`;
+    spacing(ctx, 1.5);
+    bw = ctx.measureText(P.badge.label.toUpperCase()).width + 74;
+  }
+  let namePx = 64;
+  ctx.font = `bold ${namePx}px ${SERIF}`;
+  spacing(ctx, namePx * 0.08);
+  const nameW = ctx.measureText(P.name.toUpperCase()).width, room = pw - 88 - bw - (bw ? 24 : 0);
+  if (nameW > room) namePx = Math.max(36, Math.floor((namePx * room) / nameW));
+  goldText(ctx, P.name.toUpperCase(), px, cy, namePx, { align: "left", track: 0.08 });
   // badge
   if (P.badge) {
     ctx.font = `bold 26px ${SANS}`;
     spacing(ctx, 1.5);
-    const bw = ctx.measureText(P.badge.label.toUpperCase()).width + 74;
     const bx = x + pw - 44 - bw, by = cy - 46;
     ctx.beginPath();
     ctx.roundRect(bx, by, bw, 50, 25);
@@ -428,59 +439,71 @@ export function cityPanel(ctx, W, H, P, alpha, slide, tt) {
   cy += 74;
   ctx.fillStyle = "rgba(201,164,92,.5)";
   ctx.fillRect(px, cy, pw - 88, 1.5);
-  // citizens rows: one row of figures per place, the highlighted kind glowing and the rest faded back, with the
-  // exact ratio written beside each row's name (the figures are rounded to 20).
+  // income mix (CRA tax statistics): one stacked bar per place (the city, then Québec), the shares growing in from
+  // the left, with the exact share of employment written beside each name.
   cy += 52;
   ctx.font = `600 24px ${SANS}`;
   spacing(ctx, 4);
   ctx.fillStyle = GOLD_HI;
-  ctx.fillText("CITIZENS · WORKFORCE", px, cy);
-  if (P.highlight) {
-    cy += 42;
-    ctx.font = `600 30px ${SANS}`;
-    spacing(ctx, 0);
-    ctx.fillStyle = INK;
-    ctx.fillText(P.highlight, px, cy, pw - 88);
+  ctx.textAlign = "left";
+  ctx.fillText("REVENUS DES DÉCLARANTS", px, cy);
+  if (P.mix.note) {
+    ctx.font = `500 22px ${SANS}`;
+    spacing(ctx, 0.3);
+    ctx.fillStyle = INK_DIM;
+    ctx.textAlign = "right";
+    ctx.fillText(P.mix.note, px + pw - 88, cy);
+    ctx.textAlign = "left";
   }
-  cy += 14;
-  const n = Math.max(...P.rows.map((r) => r.figs.length));
-  const gap = (pw - 88) / n, fig = Math.min(40, gap * 1.05);
-  P.rows.forEach((row, ri) => {
-    const ly = cy + 40 + ri * 112;
+  const barW = pw - 88;
+  P.mix.rows.forEach((row, ri) => {
+    const ly = cy + 40 + ri * 92;
     ctx.font = `bold 28px ${SERIF}`;
     spacing(ctx, 1);
     ctx.fillStyle = INK;
     ctx.textAlign = "left";
     ctx.fillText(row.label, px, ly);
     if (row.ratio) {
-      ctx.font = `bold 34px ${SERIF}`;
+      ctx.font = `bold 32px ${SERIF}`;
       ctx.textAlign = "right";
       ctx.fillStyle = GOLD_HI;
-      ctx.fillText(row.ratio, px + pw - 88, ly + 2);
+      ctx.fillText(row.ratio, px + barW, ly + 2);
       ctx.textAlign = "left";
     }
-    const fy = ly + 44;
-    row.figs.forEach((kind, i) => {
-      // figures pop in one by one
-      const a = smooth((tt - 0.35 - ri * 0.25 - i * 0.03) / 0.18);
-      if (a <= 0) return;
-      const fx = px + i * gap + gap / 2;
-      const hi = kind === row.hi;
+    const by = ly + 16, bh = 30;
+    ctx.fillStyle = "rgba(255,255,255,.08)";
+    ctx.beginPath();
+    ctx.roundRect(px, by, barW, bh, 15);
+    ctx.fill();
+    const grow = smooth((tt - 0.35 - ri * 0.25) / 0.7);
+    if (grow > 0) {
       ctx.save();
-      ctx.globalAlpha *= a * (hi || !row.hi ? 1 : 0.4);
-      if (hi) {
-        const gl = ctx.createRadialGradient(fx, fy, 0, fx, fy, fig * 0.95);
-        gl.addColorStop(0, "rgba(255,214,120,.85)");
-        gl.addColorStop(0.55, "rgba(236,180,80,.45)");
-        gl.addColorStop(1, "rgba(236,180,80,0)");
-        ctx.fillStyle = gl;
-        ctx.fillRect(fx - fig, fy - fig, fig * 2, fig * 2);
+      ctx.beginPath();
+      ctx.roundRect(px, by, barW, bh, 15);
+      ctx.clip();
+      let sx = px;
+      for (const part of row.parts) {
+        const sw = barW * part.share * grow;
+        if (sw <= 0) continue;
+        ctx.fillStyle = part.color;
+        ctx.fillRect(sx, by, sw, bh);
+        sx += sw;
       }
-      drawCitizen(ctx, kind, fx, fy - (1 - a) * 8, fig * 1.55, { variant: i, dim: !hi && !!row.hi });
       ctx.restore();
-    });
+    }
   });
-  cy += 40 + P.rows.length * 112 - 26;
+  // legend: the sources of income, three to a line
+  const ly0 = cy + 40 + P.mix.rows.length * 92 - 8;
+  ctx.font = `500 21px ${SANS}`;
+  spacing(ctx, 0.2);
+  P.mix.legend.forEach((it, i) => {
+    const lx = px + (i % 3) * (barW / 3), lyy = ly0 + Math.floor(i / 3) * 32;
+    ctx.fillStyle = it.color;
+    ctx.fillRect(lx, lyy - 15, 16, 16);
+    ctx.fillStyle = INK_DIM;
+    ctx.fillText(it.label, lx + 26, lyy);
+  });
+  cy = ly0 + 32 + 30;
   ctx.fillStyle = "rgba(201,164,92,.5)";
   ctx.fillRect(px, cy, pw - 88, 1.5);
   // districts
@@ -516,77 +539,39 @@ export function cityPanel(ctx, W, H, P, alpha, slide, tt) {
   ctx.restore();
 }
 
-// --- caravans -----------------------------------------------------------------------------------------------------
-
-function along(pts, len, t) {
-  let goal = len * t;
-  for (let k = 2; k < pts.length; k += 2) {
-    const l = Math.hypot(pts[k] - pts[k - 2], pts[k + 1] - pts[k - 1]);
-    if (goal <= l || k === pts.length - 2) {
-      const f = l ? Math.min(1, goal / l) : 0;
-      return [pts[k - 2] + (pts[k] - pts[k - 2]) * f, pts[k - 1] + (pts[k + 1] - pts[k - 1]) * f];
-    }
-    goal -= l;
-  }
-  return [pts[0], pts[1]];
-}
+// --- hydroelectric stations ----------------------------------------------------------------------------------------
 
 /**
- * Glowing goods moving along the trade routes (both directions: FAF flows are summed both ways).
- * toScreen(x, y) → output px. sec = shot time (s). reveal 0..1 grows each route from its start.
+ * Glowing blue discs on the map, one per station, with an area in proportion to its installed MW (the Energy advisor's
+ * bubbles). They appear biggest first, each popping in over a quarter of a second.
+ * sites: [{x, y, value}] in map km, sorted or not; toScreen(x, y) → output px; sec = shot time (s);
+ * rMax = the radius in output px of the biggest disc; alpha 0..1 for the whole layer.
  */
-export function caravans(ctx, routes, toScreen, sec, alpha, kpx = 1) {
-  if (alpha <= 0 || !routes?.length) return;
+export function siteBubbles(ctx, sites, toScreen, sec, alpha, { rMax = 74, start = 0.35, step = 0.045 } = {}) {
+  if (alpha <= 0 || !sites?.length) return;
+  const vMax = Math.max(...sites.map((s) => s.value));
+  const order = [...sites].sort((a, b) => b.value - a.value);
   ctx.save();
   ctx.globalAlpha = alpha;
-  ctx.globalCompositeOperation = "lighter";
-  for (const rt of routes) {
-    if (!rt.pts || !(rt.len > 0)) continue;
-    const r = (rt.top ? 4.5 : 3.2) * kpx * (0.8 + 0.4 * (rt.weight ?? 0.5));
-    const spacingKm = 420;
-    const n = Math.max(1, Math.round(rt.len / spacingKm));
-    const speed = 300; // km per second
-    for (let i = 0; i < n; i++) {
-      for (const dir of [1, -1]) {
-        let f = ((sec * speed) / rt.len + i / n + (dir < 0 ? 0.5 / n : 0)) % 1;
-        if (dir < 0) f = 1 - f;
-        const [x, y] = along(rt.pts, rt.len, f);
-        const [sx, sy] = toScreen(x, y);
-        const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, r * 2.6);
-        g.addColorStop(0, "rgba(255,248,224,.95)");
-        g.addColorStop(0.3, "rgba(255,206,110,.4)");
-        g.addColorStop(1, "rgba(255,170,60,0)");
-        ctx.fillStyle = g;
-        ctx.fillRect(sx - r * 2.6, sy - r * 2.6, r * 5.2, r * 5.2);
-      }
-    }
-  }
-  ctx.restore();
-}
-
-/** A glowing, pulsing stroke along one route (the one a caption names). */
-export function routeGlow(ctx, rt, toScreen, sec, alpha, widthPx = 8) {
-  if (alpha <= 0 || !rt?.pts) return;
-  ctx.save();
-  ctx.lineJoin = "round";
-  ctx.lineCap = "round";
-  ctx.beginPath();
-  for (let k = 0; k < rt.pts.length; k += 2) {
-    const [x, y] = toScreen(rt.pts[k], rt.pts[k + 1]);
-    if (k) ctx.lineTo(x, y); else ctx.moveTo(x, y);
-  }
-  const pulse = 0.75 + 0.25 * Math.sin(sec * 5);
-  ctx.globalCompositeOperation = "lighter";
-  ctx.globalAlpha = alpha * 0.5 * pulse;
-  ctx.strokeStyle = "rgba(255,190,90,1)";
-  ctx.lineWidth = widthPx * 3;
-  ctx.shadowColor = "rgba(255,200,110,1)";
-  ctx.shadowBlur = widthPx * 3;
-  ctx.stroke();
-  ctx.shadowBlur = 0;
-  ctx.globalAlpha = alpha * pulse;
-  ctx.strokeStyle = "rgba(255,244,214,1)";
-  ctx.lineWidth = widthPx;
-  ctx.stroke();
+  order.forEach((s, rank) => {
+    const k = easeOut((sec - start - rank * step) / 0.28);
+    if (k <= 0) return;
+    const [sx, sy] = toScreen(s.x, s.y);
+    const r = Math.max(5, rMax * Math.sqrt(s.value / vMax)) * k;
+    const g = ctx.createRadialGradient(sx, sy, r * 0.15, sx, sy, r);
+    g.addColorStop(0, "rgba(120,200,245,.55)");
+    g.addColorStop(0.7, "rgba(74,163,216,.38)");
+    g.addColorStop(1, "rgba(74,163,216,.2)");
+    ctx.beginPath();
+    ctx.arc(sx, sy, r, 0, Math.PI * 2);
+    ctx.fillStyle = g;
+    ctx.shadowColor = "rgba(110,195,245,.9)";
+    ctx.shadowBlur = r * 0.5;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.lineWidth = Math.max(1.5, r * 0.07);
+    ctx.strokeStyle = "rgba(190,230,252,.95)";
+    ctx.stroke();
+  });
   ctx.restore();
 }

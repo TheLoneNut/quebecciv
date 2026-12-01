@@ -119,6 +119,12 @@
 .cv-spark .cv-grid { stroke: rgba(201,164,92,.12); stroke-dasharray: 2 4; }
 
 .cv-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 14px; margin-top: 12px; }
+.cv-mix { display: flex; height: 12px; margin: 8px 0 6px; border-radius: 6px; overflow: hidden; background: rgba(255,255,255,.07); }
+.cv-mix i { display: block; min-width: 2px; }
+.cv-mix-leg { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 3px 12px; font-size: 11px; color: var(--ink-dim); }
+.cv-mix-leg span { display: flex; align-items: center; gap: 6px; }
+.cv-mix-leg i { flex: none; width: 9px; height: 9px; border-radius: 2px; }
+.cv-mix-leg small { margin-left: auto; font-size: 10px; font-variant-numeric: tabular-nums; }
 .cv-stat-top { display: flex; flex-direction: column; gap: 1px; font-size: 11px; }
 .cv-stat .sl { display: inline-flex; align-items: center; gap: 5px; color: var(--ink-dim); }
 .cv-stat .sl svg, .cv-stat .sl .emoji { color: var(--ink-dim); }

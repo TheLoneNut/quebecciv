@@ -360,8 +360,8 @@ def build() -> None:
             water[i] = LAKE if lakeish else OCEAN
 
     # Sliver fix: Census (1:20M) and Natural Earth (1:50m) outlines don't meet exactly, leaving water hexes
-    # on land along the 49th parallel and the Rio Grande. A non-lake water hex whose ETOPO mean is above sea
-    # level becomes land if at least 4 of its neighbours are land, or if it touches both US and foreign land.
+    # on land along the land borders. A non-lake water hex whose ETOPO mean is above sea
+    # level becomes land if at least 4 of its neighbours are land, or if it touches both Quebec and foreign land.
     # It takes its land neighbours' majority owner.
     slivers = []
     for i in range(grid.size):
@@ -376,7 +376,7 @@ def build() -> None:
         owner[i], water[i] = o, LAND
     print(f"    {len(slivers)} sliver water hexes turned into land: {[i for i, _ in slivers]}")
 
-    # --- counties for US cells -------------------------------------------------------------------
+    # --- counties for Quebec cells ---------------------------------------------------------------
     county = [-1] * grid.size
     county_samples: list[list[int]] = [[] for _ in range(grid.size)]
     for i in range(grid.size):
@@ -406,7 +406,7 @@ def build() -> None:
         pool = same or valid
         county[i] = smp[0] if smp[0] in pool else Counter(pool).most_common(1)[0][0]
         off_state += not same
-    print(f"    {borrowed} US hexes borrowed a neighbour's county; {off_state} have no county in their own state")
+    print(f"    {borrowed} Quebec hexes borrowed a neighbour's county; {off_state} have no county in their own state")
 
     # --- elevation, water depth classes and relief -------------------------------------------------
     elev = [0] * grid.size

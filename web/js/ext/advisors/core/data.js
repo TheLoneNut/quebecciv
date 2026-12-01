@@ -7,6 +7,7 @@
 //   field = {key, label, format, unit, higher_is, source, description, lens?, group, derived?}
 import { fin, ratio } from "./util.js";
 import { frameBox } from "./frame.js";
+import { EARN_MIX } from "../../../earnings.js";
 
 const COUNTY_LENS = {
   density: "density", income: "income", home_value: "home", poverty: "poverty", median_age: "age", foreign_born: "foreign_born",
@@ -199,18 +200,30 @@ export function buildData(app) {
   });
 
   // --- metros ---------------------------------------------------------------------------------------------------
+  // CRA tax statistics (cities.json `earnings`): only cities have them, the CRA publishes no region or MRC level.
+  const earnVintage = nation.earnings_vintage || "Agence du revenu du Canada";
+  const earnValues = (c) => ({
+    earn_employment: c.earnings?.average_employment ?? null,
+    earn_total: c.earnings?.average_total ?? null,
+    ...Object.fromEntries(EARN_MIX.map((s) => [`mix_${s.key}`, c.earnings?.mix?.[s.key] ?? null])),
+  });
+  const earnFields = [
+    F("earn_employment", "Revenu d’emploi moyen", "usd", { unit: "$ par déclarant ayant un revenu d’emploi", higher_is: "good", source: "cra_sipr", group: "Revenus des déclarants", description: `Revenu d’emploi ÷ déclarants qui en ont un (${earnVintage}) : une moyenne, travail à temps partiel ou pour une partie de l’année compris, non un revenu médian. Peu stable dans les petites villes.` }),
+    F("earn_total", "Revenu total moyen", "usd", { unit: "$ par déclaration", higher_is: "good", source: "cra_sipr", group: "Revenus des déclarants", description: `Revenu total ÷ toutes les déclarations (${earnVintage}) : une moyenne, qui comprend retraités et personnes sans emploi.` }),
+    ...EARN_MIX.map((s) => F(`mix_${s.key}`, `Revenu : part « ${s.label.toLowerCase()} »`, "pct", { unit: "part du revenu total", source: "cra_sipr", group: "Revenus des déclarants", description: `Part du revenu total des déclarants venant de : ${s.what} (${earnVintage}). Les six parts ne totalisent pas tout à fait 100 % (arrondis, déductions).` })),
+  ];
   const metroRows = cities.map((c) => ({
     key: c.id, name: c.name, sub: (c.states || []).join("–"), level: "metros", ref: c,
     v: {
       name: c.name, states: (c.states || []).join("–"), kind: c.metro === false ? "AR" : "RMR",
-      ...econValues(c), ...rolled(roll.metros, c.id), energy_mw: mwByMetro.get(c.id) ?? 0,
+      ...econValues(c), ...earnValues(c), ...rolled(roll.metros, c.id), energy_mw: mwByMetro.get(c.id) ?? 0,
     },
   }));
   const metroByCity = new Map(metroRows.map((r) => [r.ref, r]));
   const metros = makeLevel({
     id: "metros", label: "Villes", noun: "ville",
     rows: metroRows,
-    fields: [F("name", "Ville", "text", { group: "Nom" }), F("states", "Régions", "text", { group: "Nom" }), F("kind", "Type", "text", { group: "Nom", description: "Région métropolitaine de recensement (RMR, noyau urbain de 100 000 habitants et plus) ou agglomération de recensement (AR)." }), ...econFields("statcan_industry"), ...rollupFields(), F("land_km2", "Superficie", "km2", { unit: "km²", source: "statcan_boundaries", group: "Territoire", derived: true }), energyField],
+    fields: [F("name", "Ville", "text", { group: "Nom" }), F("states", "Régions", "text", { group: "Nom" }), F("kind", "Type", "text", { group: "Nom", description: "Région métropolitaine de recensement (RMR, noyau urbain de 100 000 habitants et plus) ou agglomération de recensement (AR)." }), ...econFields("statcan_industry"), ...earnFields, ...rollupFields(), F("land_km2", "Superficie", "km2", { unit: "km²", source: "statcan_boundaries", group: "Territoire", derived: true }), energyField],
     highlight: (rows, o = {}) => {
       const cells = new Set();
       for (const r of rows) for (const c of r.ref.footprint || [r.ref.cell]) cells.add(c);

@@ -100,6 +100,16 @@ A list sorted by population, descending (32 cities: 7 RMR and 25 AR):
   "yields": {"food": 9955, "production": 325600, "gold": 3.1e11, "science": 284415, "culture": 32115},  // any may be null
   "jobs": {"agriculture": 9955, "mining": 3745, "...": null},   // 20 census sectors by key, null where withheld
   "median_income": null, "median_rent": null, "home_value": null, "rent_burden": null,   // no Quebec source yet: always null
+  "earnings": {                   // personal income tax returns of the residents, tax year 2024 (CRA SIPR table 4); null if the CRA has no such area
+    "year": 2024,
+    "returns": 3540690,           // returns filed (counts rounded to 10 by the CRA)
+    "earners": 2471700,           // returns with employment income
+    "average_employment": 60233,  // employment income ÷ earners, CAD: a mean, not a median, and it includes part-year and part-time workers
+    "average_total": 65310,       // total income ÷ returns, CAD (also a mean, over every return)
+    "mix": {"employment": 0.64, "pension": 0.18, "investment": 0.07, "self_employment": 0.03, "benefits": 0.04, "other": 0.03}
+                                  // each source's dollars ÷ total income, 0..1; the six need not add up to exactly 1 (rounding, and
+                                  // deductions netted out of pension income); null for a source the CRA withholds
+  },
   "unemployment": 0.0836,
   "gdp": 3.1e11, "gdp_year": 2024,      // ISQ regional GDP, current CAD; null for census agglomerations (no GDP published)
   "gdp_by_industry": {"manufacturing": 3.6e10, "finance_real_estate": 6.1e10, "...": null},   // 18 keys; null where withheld
@@ -121,6 +131,12 @@ A list sorted by population, descending (32 cities: 7 RMR and 25 AR):
   98-10-0594-01, randomly rounded to a multiple of 5); `gold` is the GDP. See `nation.json` `yields` for the industry
   groups. A yield is `null` when a sector it needs is withheld for the area.
 * **`ranks`** and **`peers`**: as in usaciv (rank among all cities, 1 = highest, permutation of 1..N, ties by population).
+* **`earnings`**: from the Canada Revenue Agency's "Statistiques sur l'impôt des particuliers par région" (CMA/CA level,
+  table 4: returns and dollars per source of income), joined on the 5-digit city id (province code + CRA area code). It is
+  the income of the tax filers living in the area: not the household median of the Census, so `median_income` stays null.
+  `average_employment` is the mean over the returns that report employment income; small areas are noisy (Campbellton's
+  Quebec part has 2,330 returns). The browser ranks cities on it but leaves out those with fewer than 5,000 returns.
+  `nation.nation.earnings` has the same shape for the whole province (all 7.1 M returns, not only the 32 cities).
 
 **Growth** (cities, states and `nation.nation`): `growth = population(latest) / population(2021) - 1`, a fraction, over
 `growth_years = [2021, latest]`, both numbers from the same Statistics Canada estimate series on the 2021 boundaries (no

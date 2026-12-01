@@ -8,7 +8,7 @@ Checked on 2026-12-01 against the repository. `python -m unittest discover -s te
 |---|---|---|---|
 | 1 | `AGENTS.md` ("Things not in the repo") | Said there is no CI config. `.github/workflows/static.yml` (GitHub Pages) and `.gitlab-ci.yml` (GitLab Pages) exist. Both only deploy `web/`; neither runs tests or the pipeline. | Fixed in `AGENTS.md` |
 | 2 | `decisions_and_gaps.md` ("Known limits") | Said the folder is not a git repository. `.git` exists with history. | Fixed |
-| 3 | `pyproject.toml` | `description` still reads "A Civilization-style visualizer of the real United States". | Not fixed (source file, not documentation). Suggest changing it to Quebec. |
+| 3 | `pyproject.toml` | `description` still reads "A Civilization-style visualizer of the real United States". | Fixed (also the download User-Agent, which still said `civ-usa-visualizer`, and "US land" wording in check and build messages). |
 | 4 | `.gitlab-ci.yml` | Uses an internal Ericsson registry image. Outside readers cannot pull it. | Noted in `dependencies.md` |
 
 ## Gaps in detail

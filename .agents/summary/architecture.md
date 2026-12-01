@@ -25,7 +25,7 @@ publisher files ──fetch──▶ data/raw/<source>/ (+ manifest.json: url, s
 ```
 pipeline/core/      fetch.py (cached downloads + manifest), source.py, geo.py (projections, Shape/ShapeIndex, GeoJSON helpers),
                     geotiff.py (stdlib GeoTIFF reader), xls.py (stdlib reader for the old binary .xls: OLE2 + BIFF8), hexgrid.py, store.py (atomic JSON IO, replace_file), paths.py
-pipeline/sources/   one module per publisher (18 sources) + _wds.py (Statistics Canada WDS helpers) + _resource_util.py
+pipeline/sources/   one module per publisher (19 sources) + _wds.py (Statistics Canada WDS helpers) + _resource_util.py
 pipeline/build/     world, cities, states, counties, lenses, districts, infrastructure, wonders, resources, catalog;
                     helpers without build(): yields, growth, locator
 pipeline/check.py   the data gate

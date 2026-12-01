@@ -1,12 +1,13 @@
 // The trailer's "stage": the app's real data and renderer, loaded headlessly (no app shell, no DOM UI), the same way
 // web/dev/gallery.js reuses the art modules. Every frame is drawn by render/snapshot.js renderToCanvas() with the
-// app's own static layers (ext/layers: roads, rail, ports & airports, military, wonders, trade) and, for the city
+// app's own static layers (ext/layers: roads, rail, ports & airports, wonders) and, for the city
 // shot, the City View's own map layer (ext/cityView/mapLayer.js) and highlight.
 //
 //   loadStage(dataUrl) → stage
 //   stage.render(canvas, view)   view = {x, y (world km), rpx (hex radius in css px), lens (id | null),
-//                                 layers: {roads, rail, hubs, military, wonders, trade} (booleans; default all off),
-//                                 banners = true, resources = true, labels = true (state names),
+//                                 layers: {roads, rail, hubs, wonders} (booleans; default all off),
+//                                 banners = true, resources = true, labels = true (region names),
+//                                 resourceTypes = null (resource type ids to draw, e.g. ["hydro"]; null = all),
 //                                 city (id: City View on that metro) = null, cityAnimMs (ms into the City View
 //                                 border animation; default: settled)}
 //   The canvas is laid out at canvas.width / stage.dpr css px: stage.dpr sets how big labels and banners read.
@@ -21,7 +22,7 @@ import { cityDistricts, badgeOf } from "../../js/ext/cityView/districts.js";
 import { createMapLayer } from "../../js/ext/cityView/mapLayer.js";
 import { formatLensTick } from "../../js/ui/lenses.js";
 
-const LAYER_KEYS = ["roads", "rail", "hubs", "military", "wonders", "trade"];
+const LAYER_KEYS = ["roads", "rail", "hubs", "wonders"];
 
 async function json(base, name) {
   const r = await fetch(`${base}${name}.json`);
@@ -30,8 +31,8 @@ async function json(base, name) {
 }
 
 export async function loadStage(base = "../data/") {
-  const names = ["world", "cities", "nation", "lenses", "sources", "resources", "states", "infrastructure", "military",
-    "wonders", "trade", "districts", "citizens"];
+  const names = ["world", "cities", "nation", "lenses", "sources", "resources", "states", "infrastructure", "wonders",
+    "districts"];
   const vals = await Promise.all(names.map((n) => json(base, n)));
   const data = Object.fromEntries(names.map((n, i) => [n, vals[i]]));
   const w = prepareWorld(data.world, data.cities, { resources: data.resources });
@@ -40,7 +41,7 @@ export async function loadStage(base = "../data/") {
 
   // Map-art layers, exactly as ext/layers/index.js builds them; `on` is read live at draw time.
   const model = createModel(w);
-  for (const n of ["infrastructure", "military", "wonders", "trade"]) model.setData(n, data[n]);
+  for (const n of ["infrastructure", "wonders"]) model.setData(n, data[n]);
   const on = Object.fromEntries(LAYER_KEYS.map((k) => [k, false]));
   const layers = makeLayers(model, on, { app: null });
 
@@ -74,7 +75,7 @@ export async function loadStage(base = "../data/") {
     const m = buildModel(app, city);
     m.cityList = data.cities;
     m.landColor = cvLayer.landColor;
-    placeDistricts(m, cityDistricts(data.districts, data.military, id));
+    placeDistricts(m, cityDistricts(data.districts, null, id)); // no military.json for Quebec
     const highlight = {
       cells: new Set(m.footprint), resources: new Set(m.sites.map((s) => s.index)), dimOthers: true,
       color: `rgb(${m.stateRGB.map((v) => v | 0).join(",")})`,
@@ -109,6 +110,7 @@ export async function loadStage(base = "../data/") {
       }
       const st = {
         ...state, lens, showResources: view.resources !== false && !!w.resources,
+        resourceFilter: view.resourceTypes ? { types: new Set(view.resourceTypes) } : null,
         highlight: cv ? cv.highlight : null,
         selectedCity: cv ? cv.city : null,
         bannerFocus: cv ? cv.city : null,
@@ -125,7 +127,7 @@ export async function loadStage(base = "../data/") {
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.fillStyle = OCEAN_BG;
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-      // labels: false hides the big state names (renderToCanvas has no switch for them, so the list is emptied
+      // labels: false hides the big region names (renderToCanvas has no switch for them, so the list is emptied
       // for this one draw and put back).
       const labels = w.stateLabels;
       if (view.labels === false) w.stateLabels = [];

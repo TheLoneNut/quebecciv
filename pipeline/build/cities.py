@@ -9,6 +9,8 @@ Quebec land cell when it is water or foreign, and nudged up to 2 rings away when
   the 7 CMAs only; AR have `null`.
 * Food, Production, Science, Culture: employed people by industry sector where they live (Census 2021, 98-10-0594-01).
 * Footprint: the hexes where at least 4 of 7 sample points fall inside the CMA/CA outline.
+* Earnings: the tax filers' income by source (Canada Revenue Agency, tax year 2024): average employment income per
+  earner and the mix of income sources. A mean over filers, not the Census household median (`median_income` stays null).
 * Ranks and peers: see add_ranks. Fields Quebec's sources do not carry (median income, rents) are `null`.
 
 "Ottawa–Gatineau", "Campbellton" and "Hawkesbury" are only their Quebec parts: every figure here is for that part.
@@ -16,7 +18,9 @@ Quebec land cell when it is water or foreign, and nudged up to 2 rings away when
 
 from __future__ import annotations
 
+import json
 import math
+from pathlib import Path
 
 from ..core.geo import MapProjection, Shape
 from ..core.hexgrid import HexGrid
@@ -24,8 +28,10 @@ from ..core.store import load_interim, load_interim_payload, write_web
 from .growth import rate
 from .yields import GDP_INDUSTRIES, INDUSTRY_LINES, YIELDS, economy
 
-REQUIRES = ["_world", "statcan_boundaries", "statcan_population", "isq_gdp", "statcan_industry"]
+REQUIRES = ["_world", "statcan_boundaries", "statcan_population", "isq_gdp", "statcan_industry", "cra_sipr"]
 PRODUCES = ["cities.json", "nation.json"]
+
+EARNINGS_SOURCES = ["employment", "pension", "investment", "self_employment", "benefits", "other"]  # = cra_sipr.SOURCES keys
 
 CAPITAL_UID = "421"  # Québec (RMR)
 PARTIAL = {"330", "502", "505"}  # areas that extend outside Quebec; only the Quebec part is mapped
@@ -51,7 +57,7 @@ def ring_search(grid: HexGrid, start: int, max_rings: int):
 
 
 def nearest_land(grid: HexGrid, owner: list[int], cell: int, x: float, y: float, state: int, max_rings=8):
-    """Nearest US land cell to (x, y), preferring `state`: the first ring with land, plus one more."""
+    """Nearest Quebec land cell to (x, y), preferring `state`: the first ring with land, plus one more."""
     found_ring = None
     best = None
     for ring, c in ring_search(grid, cell, max_rings):
@@ -86,7 +92,7 @@ RANK_KEYS = ["population", "gdp", "gdp_per_capita", "growth"] + [y["key"] for y 
 
 
 def footprints(world: dict, members: dict[str, list[str]]) -> dict[str, set[int]]:
-    """CBSA code → US land cells where at least FOOTPRINT_MAJORITY of the 7 county samples are member counties."""
+    """CBSA code → Quebec land cells where at least FOOTPRINT_MAJORITY of the 7 county samples are member counties."""
     cbsa_of = {g: code for code, geoids in members.items() for g in geoids}
     by_index = [cbsa_of.get(g) for g in world["counties"]]
     out: dict[str, set[int]] = {}
@@ -139,6 +145,23 @@ def add_ranks(cities: list[dict]) -> None:
 
 def norm_name(name: str) -> str:
     return name.replace("–", "-").strip().lower()
+
+
+def earnings(rec: dict | None, year: int) -> dict | None:
+    """The `earnings` object (see docs/DATA_CONTRACTS.md) from a cra_sipr record {returns, total, <source>: [n, $]},
+    or None when the CRA has no such area. A figure the CRA withholds is None, never 0; averages are means."""
+    if not rec or not rec.get("returns"):
+        return None
+    earners, dollars = rec["employment"]
+    total = rec.get("total")
+    return {
+        "year": year,
+        "returns": rec["returns"],
+        "earners": earners,
+        "average_employment": round(dollars / earners) if earners and dollars is not None else None,
+        "average_total": round(total / rec["returns"]) if total is not None else None,
+        "mix": {k: round(rec[k][1] / total, 4) if total and rec[k][1] is not None else None for k in EARNINGS_SOURCES},
+    }
 
 
 def gdp_profile(rec: dict | None, years: list[int], sectors: dict[str, str], year: int) -> dict:
@@ -225,6 +248,8 @@ def build() -> None:
     isq_rmr = {norm_name(name): rec for name, rec in gdp["rmr"].items()}
     census_payload = load_interim_payload("statcan_industry")
     census = census_payload["data"]["areas"]
+    cra_payload = load_interim_payload("cra_sipr")
+    cra = cra_payload["data"]
     proj = MapProjection(**world["projection"])
     grid = HexGrid(**world["grid"])
     owner = world["owner"]
@@ -266,6 +291,7 @@ def build() -> None:
                 "y": round(y, 1),
                 "cell": grid.cell_at(x, y),
                 **economy(rec, g),
+                "earnings": earnings(cra["areas"].get(cma["puid"]), cra["year"]),
                 "growth": growth,
                 "growth_years": [start, end],
                 "counties": [],  # filled from the footprint below
@@ -336,6 +362,10 @@ def build() -> None:
     nation = economy(q_rec, gdp_profile(gdp["ra"]["Total"], gdp["years"], gdp["sectors"], gdp["year"]))
     nation["growth"] = rate(pop["quebec"][i_end], pop["quebec"][i_start])
     nation["growth_years"] = [start, end]
+    nation["earnings"] = earnings(cra["province"], cra["year"])
+    no_earnings = [c["name"] for c in cities if c["earnings"] is None]
+    if no_earnings:
+        print(f"    {len(no_earnings)} sans déclarations de revenus de l'ARC: {', '.join(no_earnings)}")
     write_web("cities.json", cities)
     write_web(
         "nation.json",
@@ -343,9 +373,78 @@ def build() -> None:
             "vintage": f"{census_payload['vintage']}; {pop_payload['vintage']}",
             "year": 2021,
             "gdp_vintage": gdp_payload["vintage"],
+            "earnings_vintage": cra_payload["vintage"],
             "nation": nation,
             "yields": YIELDS,
             "industries": {k: label for k, (_, label) in INDUSTRY_LINES.items()},
             "gdp_industries": GDP_INDUSTRIES,
         },
     )
+
+
+EARNINGS_KEYS = ["year", "returns", "earners", "average_employment", "average_total", "mix"]
+PLAUSIBLE_AVERAGE = (15_000, 200_000)  # CAD per filer: outside this, a unit slip is more likely than a real city
+
+
+def _earnings_problems(tag: str, e) -> tuple[list[str], list[str]]:
+    """(failures, warnings) for one `earnings` object (a city's or the nation's)."""
+    if not isinstance(e, dict) or set(e) != set(EARNINGS_KEYS):
+        return [f"{tag} : earnings doit avoir exactement les clés {EARNINGS_KEYS}"], []
+    fails, warns = [], []
+    num = lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)  # noqa: E731
+    if not (isinstance(e["returns"], int) and e["returns"] > 0):
+        fails.append(f"{tag} : returns doit être un entier > 0")
+    elif e["earners"] is not None and not (isinstance(e["earners"], int) and 0 <= e["earners"] <= e["returns"]):
+        fails.append(f"{tag} : earners doit être un entier entre 0 et returns")
+    for k in ("average_employment", "average_total"):
+        v = e[k]
+        if v is not None and not (num(v) and v > 0):
+            fails.append(f"{tag} : {k} doit être nul ou > 0 (jamais 0 pour une donnée absente)")
+        elif v is not None and not PLAUSIBLE_AVERAGE[0] <= v <= PLAUSIBLE_AVERAGE[1]:
+            warns.append(f"{tag} : {k} {v} hors de la plage plausible {PLAUSIBLE_AVERAGE}")
+    mix = e["mix"]
+    if not (isinstance(mix, dict) and set(mix) == set(EARNINGS_SOURCES)
+            and all(v is None or (num(v) and 0 <= v <= 1) for v in mix.values())):
+        fails.append(f"{tag} : mix doit avoir les sources {EARNINGS_SOURCES}, chacune nulle ou entre 0 et 1")
+    elif all(v is not None for v in mix.values()) and not 0.9 <= sum(mix.values()) <= 1.1:
+        warns.append(f"{tag} : les parts du mix totalisent {sum(mix.values()):.3f}")
+    return fails, warns
+
+
+def check(web_dir) -> list[tuple[str, str]]:
+    """The `earnings` of cities.json and nation.json. A missing file, or a file built before earnings, is a NOTE."""
+    base = Path(web_dir)
+    path = base / "cities.json"
+    if not path.exists():
+        return [("NOTE", "cities.json non construit : revenus de l'ARC non vérifiés")]
+    cities = [c for c in json.loads(path.read_text(encoding="utf-8")) if isinstance(c, dict)]
+    if not any("earnings" in c for c in cities):
+        return [("NOTE", "cities.json sans revenus de l'ARC (champ earnings absent)")]
+    fails, warns, values = [], [], []
+    for c in cities:
+        e = c.get("earnings", "missing")
+        if e is None or e == "missing":
+            warns.append(f"{c.get('id')} {c.get('name')} : aucune donnée de l'ARC")
+            continue
+        f, w = _earnings_problems(f"cities.json {c.get('id')}", e)
+        fails += f
+        warns += w
+        if e.get("average_employment") is not None:
+            values.append(e["average_employment"])
+    nation_path = base / "nation.json"
+    nat = None
+    if nation_path.exists():
+        nat = (json.loads(nation_path.read_text(encoding="utf-8")).get("nation") or {}).get("earnings")
+        if nat is None:
+            warns.append("nation.json : nation.earnings absent")
+        else:
+            f, w = _earnings_problems("nation.json nation", nat)
+            fails += f
+            warns += w
+    out = [("FAIL", m) for m in fails[:10]] + [("WARN", m) for m in warns[:10]]
+    if not fails and values:
+        money = lambda v: f"{v:,}".replace(",", " ")  # noqa: E731
+        qc = f" (Québec : {money(nat['average_employment'])} $)" if nat and nat.get("average_employment") else ""
+        out.insert(0, ("PASS", f"revenus de l'ARC : {len(values)} villes, revenu d'emploi moyen de "
+                               f"{money(min(values))} $ à {money(max(values))} ${qc}"))
+    return out

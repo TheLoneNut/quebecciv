@@ -5,8 +5,8 @@
 //
 // Each row: N figures (workforce 20, ages 10, commute 10 from the file; education and origins 10, rounded here with
 // the same largest-remainder method), a caption ("each figure ≈ 72K workers"), a read-out line that a hovered or
-// focused figure fills ("1 in 7 workers in San Jose is an engineer, coder or scientist (US: 1 in 14)"), and a thin
-// U.S. bar for comparison. A row Census left out is said so, never drawn as zeros.
+// focused figure fills ("1 in 7 workers in Montréal is …  (Québec: 1 in 14)"), and a thin
+// Québec bar for comparison. A row Census left out is said so, never drawn as zeros.
 import { esc, fixed, int, pct } from "../../format.js";
 import { compact } from "./fmt.js";
 import { CATEGORY_COLOR, figureCanvas, loadPainter } from "./figures.js";
@@ -171,7 +171,7 @@ export function citizensHtml(m, data) {
         cells.push(`<span class="cv-fig${mark ? ` ${mark}` : ""}" tabindex="${j ? -1 : 0}" role="img" data-k="${esc(k)}" aria-label="${esc(label[rd.id]?.[k] || k)}"></span>`);
       }
     }
-    // Legend: every category, with its share, the U.S. share and a chevron for specialists. Categories that
+    // Legend: every category, with its share, the Québec share and a chevron for specialists. Categories that
     // round to no figure are still listed (greyed), so nothing silently disappears.
     const legend = keys.map((k) => {
       const sh = row.shares?.[k], us = nat[rd.id]?.shares?.[k];
@@ -179,7 +179,7 @@ export function citizensHtml(m, data) {
       const chev = sp ? `<em class="${sp.ratio >= 1 ? "up" : "down"}" title="${fixed(sp.ratio, 1)}× la part du Québec">${sp.ratio >= 1 ? "▲" : "▼"}</em>` : "";
       return `<span class="cv-cz-k${figs[k] ? "" : " zero"}" data-k="${esc(k)}" title="${esc(label[rd.id]?.[k] || k)}\u00a0: ${sh != null ? pct(sh, 1) : "–"}${us != null ? ` (Québec ${pct(us, 1)})` : ""}${figs[k] ? "" : ". Arrondi à aucune figure."}"><i style="background:${esc(CATEGORY_COLOR[rd.id]?.[k] || "#888")}"></i>${esc(SHORT[rd.id]?.[k] || k)} <small>${sh != null ? pct(sh, 0) : "–"}</small>${chev}</span>`;
     }).join("");
-    // U.S. comparison bar (shares), aligned with the figures' order.
+    // Québec comparison bar (shares), aligned with the figures' order.
     const usBar = nat[rd.id]?.shares ? `<div class="cv-cz-us" title="Répartition au Québec, même ordre"><span>QC</span><div>${keys.map((k) => {
       const s = nat[rd.id].shares[k] || 0;
       return s > 0 ? `<i style="flex:${s};background:${esc(CATEGORY_COLOR[rd.id]?.[k] || "#888")}" title="${esc(SHORT[rd.id]?.[k] || k)}\u00a0: ${pct(s, 1)} au Québec"></i>` : "";

@@ -50,6 +50,9 @@ Some usaciv layers have no open data for Quebec, and are absent rather than fake
 - **Hydroelectric stations,** Quebec's largest resource: the 40 stations of 100 MW or more are placed at their main dam
   (capacity from Hydro-Québec's own table, positions from the dam repertoire), so a position can be some km from the
   powerhouse and Romaine-4 is not placed. There is no production (energy) figure, only installed capacity.
+- **Earnings** (City View, Prosperity advisor, Explorer) come from the tax returns of the people living in each city
+  (Canada Revenue Agency, tax year 2024): means over tax filers, not medians, and not the Census household median income.
+  There is nothing for MRC or regions, and cities with fewer than 5,000 returns are not ranked.
 - **Wonders:** no university rule (no per-institution open data) and no visitor counts.
 - **Îles-de-la-Madeleine** are smaller than a 10 km hex of land at the map's resolution and are missing from the lenses.
 
@@ -150,6 +153,7 @@ checksums and caveats.
 | Canadian Wind Turbine Database; critical minerals | Natural Resources Canada | OGL – Canada | Resources |
 | Hydroelectric stations table | Hydro-Québec | © Hydro-Québec, no open licence (used with attribution) | Resources: capacity |
 | Répertoire des barrages | Centre d'expertise hydrique du Québec | none stated | Resources: station positions |
+| Individual tax statistics by area (SIPR), table 4 | Canada Revenue Agency | OGL – Canada | Cities: average employment income and income mix |
 
 ### Reading the map honestly
 

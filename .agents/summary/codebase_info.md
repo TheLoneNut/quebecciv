@@ -18,7 +18,7 @@ Unsupported or absent: TypeScript, a bundler, a JavaScript test runner (the only
 ```mermaid
 graph TB
     subgraph Pipeline[Python pipeline]
-        S[sources/ 18 sources in 14 modules] --> I[(data/interim)]
+        S[sources/ 19 sources in 15 modules] --> I[(data/interim)]
         I --> B[build/ 10 builders]
         B --> W[(web/data/*.json)]
         W --> C[check.py]
@@ -47,6 +47,6 @@ graph TB
 
 - Hex radius 10 km, 118 x 160 cells, 5,720 land cells in Quebec.
 - 17 regions ("states"), 98 MRC ("counties"), 32 cities (7 RMR and 25 AR).
-- 18 `Source` classes (in 14 modules), 10 builders (`catalog` runs last), 3 builder helpers (`yields`, `growth`, `locator`).
+- 19 `Source` classes (in 15 modules), 10 builders (`catalog` runs last), 3 builder helpers (`yields`, `growth`, `locator`).
 
 See [index.md](index.md) for the other documents.

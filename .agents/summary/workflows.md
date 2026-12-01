@@ -33,6 +33,17 @@ For Statistics Canada tables: add a topic to `TOPICS` in `sources/statcan_census
 An entry in `COUNTY_LENSES` (census value per MRC) or `LAND_LENSES` (a `pct` share): French `name`, `unit`, `description` ending with the caveat, `ramp` of 6 colours, `format` (`pct` values are 0..1 fractions),
 `higher_is`, an `icon` id that exists in `web/js/icons.js` (otherwise the emoji shows). The builder adds the percentile `domain` and the shared caveat. Add the key to `CENSUS` in `counties.py` if it should be a county column.
 
+## Make the trailer
+
+`web/dev/trailer.html` renders a 30 s, 1920×1080, 30 fps MP4 with sound, in the browser (WebCodecs H.264 + AAC and a small MP4 writer: no installs, nothing leaves the machine). Use desktop Chrome or Edge.
+
+1. `python -m pipeline serve`, then open `http://127.0.0.1:8765/dev/trailer.html`. The status line says "Ready: 900 frames".
+2. Scrub to preview any frame (the slider). Leave "2× supersampling" and "Sound" on for the final render.
+3. Press **Render** and keep the tab open and in the foreground: frames are drawn one by one, not in real time (a heavy frame took up to 2,7 s in software-rendered headless Chrome; with a GPU it is much faster, and unchecking 2× supersampling is about four times faster again). Then **Download MP4**.
+4. The words are French and come from `web/data`. The title, tagline and URL are at the top of `web/dev/trailer/storyboard.js` (`CONFIG`); the shots, places and timings are in `buildStoryboard`.
+
+Things that are tied together: `score.js` finds shots by id (`title`, `terrain`, `cities`, `lenses`, `improvements`, `city`, `hydro`, `end`) and reads the `cues` of `lenses` (3), `improvements` (4) and `city` (2), so keep those ids and the cue counts if you re-time the storyboard. The framing distances were designed for 25 km hexes and are scaled by `stage.R / 25` (Quebec's are 10 km). Console API: `__trailer.preview(frame)`, `.render({save})`, `.audio()`, `.selfTest()`.
+
 ## Windows pitfalls (this project was built on Windows / PowerShell)
 
 - PowerShell cannot pipe heredocs to `python -`; write a script file and run it. Non-ASCII through PowerShell stdin is corrupted: write scripts with the file tool, and read/write files as UTF-8 **without BOM** (`New-Object Text.UTF8Encoding $false`).

@@ -28,8 +28,8 @@
 | Icons | `web/js/icons.js` | Code-drawn icon set. |
 | UI panels | `web/js/ui/` | Lens dock, info/city/state panels, yield report, Almanach (`pedia.js`), tooltip, minimap, top bar. |
 | App API | `web/js/app/` | Extension API (`api.js`), URL hash (`urlstate.js`), search, share, help. |
-| City View | `web/js/ext/cityView/` | Docked per-city screen: citizens, districts, economy, workforce, resources, peers, map layer. |
-| Advisors | `web/js/ext/advisors/` | Nine data views: energy, economy, people, prosperity, knowledge, land, commerce, culture, explorer (`views/military.js` exists but is not registered). `core/` has shared widgets. |
+| City View | `web/js/ext/cityView/` | Docked per-city screen: citizens, districts, economy (with the CRA earnings block), workforce, resources, peers, map layer. |
+| Advisors | `web/js/ext/advisors/` | Nine data views: energy, economy, people, prosperity (earnings by city and income mix, plus housing sections with no Quebec data), knowledge, land, commerce, culture, explorer (`views/military.js` exists but is not registered). `core/` has shared widgets. `web/js/earnings.js` holds the income-source labels and colours shared by the three earnings views. |
 | Layers | `web/js/ext/layers/` | Roads, rail, ports, airports and wonder art placed from the JSON. |
 | Dev tools | `web/dev/` | `art.html` gallery, `trailer.html` maker. |
 

@@ -11,6 +11,7 @@ import { sparkline, meter, bar } from "./charts.js";
 import { popSeries, rankCount, resourceValue, LAND } from "./model.js";
 import { citizensHtml, mountCitizens } from "./citizens.js";
 import { badgeHtml, cityDistricts, districtsHtml } from "./districts.js";
+import { EARN_MIX, EARN_MIN_RETURNS, earningsRanking } from "../../earnings.js";
 
 const TABS = [
   ["citizens", "Citoyens", "pop"],
@@ -181,6 +182,42 @@ function districts(m) {
 }
 
 // --- economy -------------------------------------------------------------------------------------------------------
+/** Tax filers' income (CRA): mean employment income against Québec's, and where the income comes from. */
+function earningsBlock(m) {
+  const c = m.city, n = m.nation.nation, e = c.earnings, ne = n.earnings;
+  const head = `<h4 class="cv-h4">Revenus des déclarants${e?.year ? ` <span class="muted">année d’imposition ${e.year}</span>` : ""}</h4>`;
+  if (!e) return `${head}<p class="muted cv-note">Aucune donnée de l’Agence du revenu du Canada pour cette ville.</p>`;
+  const ranking = earningsRanking(m.cityList);
+  const rank = ranking.findIndex((x) => x.id === c.id) + 1;
+  const stat = (ic, fb, label, v, us, sub) => `
+    <div class="cv-stat">
+      <div class="cv-stat-top"><span class="sl">${icon(ic, fb, { size: 14 })}${esc(label)}</span>
+        <span class="sv"><b>${v == null ? "–" : dollars(v)}</b>${sub ? `<small>${sub}</small>` : ""}</span></div>
+      ${meter(v, us, Math.max(v || 0, us || 0) * 1.35, "high")}
+    </div>`;
+  const usEmp = ne?.average_employment, usTot = ne?.average_total;
+  const empSub = [rank ? `#${rank} sur ${ranking.length}` : "", usEmp != null ? `Québec ${dollars(usEmp)}` : ""].filter(Boolean).join(" · ");
+  const share = (k) => e.mix?.[k];
+  const segs = EARN_MIX.filter((s) => share(s.key) > 0).map((s) =>
+    `<i style="flex:${share(s.key)};background:${esc(s.color)}" title="${esc(s.label)} : ${pct(share(s.key), 1)}${ne?.mix?.[s.key] != null ? ` (Québec ${pct(ne.mix[s.key], 1)})` : ""}"></i>`).join("");
+  const legend = EARN_MIX.map((s) => `<span title="${esc(s.what)}"><i style="background:${esc(s.color)}"></i>${esc(s.label)}
+    <small>${share(s.key) != null ? pct(share(s.key), 0) : "–"}${ne?.mix?.[s.key] != null ? ` · Québec ${pct(ne.mix[s.key], 0)}` : ""}</small></span>`).join("");
+  const small = e.returns < EARN_MIN_RETURNS
+    ? ` Petite ville (${int(e.returns)} déclarations) : ces moyennes sont peu stables, et la ville n’est pas classée.` : "";
+  return `${head}
+    <div class="cv-stats">
+      ${stat("y-gold", "💼", "Revenu d’emploi moyen", e.average_employment, usEmp, empSub)}
+      ${stat("l-income", "💵", "Revenu total moyen", e.average_total, usTot, usTot != null ? `Québec ${dollars(usTot)}` : "")}
+    </div>
+    <h4 class="cv-h4">D’où vient le revenu <span class="muted">part du revenu total</span></h4>
+    <div class="cv-mix" role="img" aria-label="${esc(EARN_MIX.map((s) => `${s.label} ${share(s.key) != null ? pct(share(s.key), 0) : "–"}`).join(", "))}">${segs}</div>
+    <div class="cv-mix-leg">${legend}</div>
+    <p class="cv-note">${esc(m.nation.earnings_vintage || "Agence du revenu du Canada")}, déclarations de revenus des personnes qui habitent la ville
+      (nombres arrondis à la dizaine, montants au millier). Ce sont des <b>moyennes</b> de déclarants, non des médianes : le revenu d’emploi moyen
+      porte sur ceux qui en déclarent un, travail à temps partiel ou pour une partie de l’année compris. Ce n’est pas le revenu médian des
+      ménages du recensement.${small}</p>`;
+}
+
 function economy(m) {
   const c = m.city, nat = m.nation, n = nat.nation;
   const r = c.ranks || {};
@@ -228,6 +265,7 @@ function economy(m) {
     <p class="cv-note">${esc(nat.gdp_vintage || "ISQ, PIB régional par industrie (2024, estimé)")}, dollars courants, selon le lieu de production; les parts sont celles du PIB total de la ville. ×N = part de l’industrie dans le PIB comparée à sa part dans le PIB du Québec.${
       gi.some((d) => d.estimated) ? " ≈ comprend une estimation là où la donnée n’est pas publiée." : ""}${
       gi.some((d) => d.undisclosed) ? " Non divulgué = PIB que l’ISQ ne publie pas pour des raisons de confidentialité." : ""}</p>
+    ${earningsBlock(m)}
   </section>`;
 }
 

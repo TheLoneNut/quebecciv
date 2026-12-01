@@ -176,7 +176,7 @@ class CheckTest(unittest.TestCase):
             "metro not a bool": lambda w: w["cities.json"][0].__setitem__("metro", "yes"),
             "capital not a bool": lambda w: w["cities.json"][1].__setitem__("capital", 0),
             "river rank not int": lambda w: w["world.json"]["rivers"][0].__setitem__("rank", "x"),
-            "pct on non-US cell": lambda w: w["world.json"]["pct"]["forest"].__setitem__(5, 30),
+            "pct on a cell outside Quebec": lambda w: w["world.json"]["pct"]["forest"].__setitem__(5, 30),
             "growth over 25%": lambda w: w["cities.json"][0].__setitem__("growth", 0.4),
             "growth as percent": lambda w: w["states.json"][0].__setitem__("growth", 3.1),
             "growth_years reversed": lambda w: w["cities.json"][0].__setitem__("growth_years", [2025, 2021]),

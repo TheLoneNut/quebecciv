@@ -44,6 +44,7 @@ graph LR
 | `natural_earth`, `etopo` | Natural Earth, NOAA | water, relief |
 | `hydroquebec_stations` | Hydro-Québec (© all rights reserved, used with attribution) | Resources: hydro capacity |
 | `cehq_dams` | Centre d'expertise hydrique du Québec (no licence stated) | Resources: hydro position |
+| `cra_sipr` | Canada Revenue Agency (OGL–Canada) | Cities: earnings |
 
 Full URLs, licences and fetch traps: [data_sources.md](data_sources.md).
 

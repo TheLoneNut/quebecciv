@@ -1,7 +1,7 @@
 [project]
 name = "quebecciv"
 version = "0.1.0"
-description = "A Civilization-style visualizer of the real United States"
+description = "The real nation of Quebec drawn as a hex strategy map (a Quebec translation of usaciv)"
 requires-python = ">=3.11"
 dependencies = []  # standard library only, on purpose
 

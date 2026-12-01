@@ -1,13 +1,14 @@
-// Prosperity & Housing advisor: income vs home values, poverty, rents and unemployment.
-// TODO(quebecciv): no Quebec data yet (income, home value, rent, poverty, unemployment); French UI text only.
+// Prosperity & Housing advisor: tax-filer earnings (CRA), income vs home values, poverty, rents and unemployment.
+// The housing sections have no Quebec data yet (home value, rent): they show nothing for the places that lack it.
 import { esc, fin, colorScale, RAMPS } from "../core/util.js";
 import { money, dollars, pct, int, count3, fmtShort } from "../core/fmt.js";
-import { barList, histogram, rampLegend } from "../core/charts.js";
+import { barList, histogram, rampLegend, shareBar, stackedBars } from "../core/charts.js";
 import { createTable } from "../core/table.js";
 import { createScatter } from "../core/scatter.js";
 import { section, tiles, segmented, lensButton, sourcesHtml, topBy, frameBtn } from "../core/view.js";
 import { rowsHighlight } from "../core/data.js";
 import { fixed } from "../../../format.js";
+import { EARN_MIX, EARN_MIN_RETURNS } from "../../../earnings.js";
 
 const METRO_MIN = 50000;
 const BIG_METRO = 100000;
@@ -15,13 +16,51 @@ const BIG_METRO = 100000;
 export function mount(ctx) {
   const { app, data, el, link } = ctx;
   const n = data.nat;
+  const ne = n.earnings; // CRA tax statistics for the whole province (nation.json), null if absent
   const { states, metros, counties } = data.levels;
 
   el.insertAdjacentHTML("beforeend", tiles([
+    { label: "Revenu d’emploi moyen", value: dollars(ne?.average_employment), sub: ne ? `par déclarant, ${ne.year}` : "non publié" },
     { label: "Revenu médian", value: dollars(n.median_income), sub: "par ménage" },
     { label: "Valeur médiane du logement", value: money(n.home_value), sub: fin(n.home_value) && fin(n.median_income) && n.median_income > 0 ? `${fixed(n.home_value / n.median_income, 1)}× le revenu` : "non publiée pour le Québec" },
     { label: "Chômage", value: pct(n.unemployment), sub: data.vintage },
   ]));
+
+  // --- earnings (CRA tax statistics) ----------------------------------------------------------------------------
+  const earnRows = metros.rows.filter((r) => fin(r.v.earn_employment) && (r.ref.earnings?.returns ?? 0) >= EARN_MIN_RETURNS)
+    .sort((a, b) => b.v.earn_employment - a.v.earn_employment);
+  if (earnRows.length) {
+    const eBody = section(el, { title: "Revenu d’emploi par ville", kicker: `Déclarants, année d’imposition ${ne?.year ?? ""}`, note: `Revenu d’emploi moyen des déclarants qui en ont un, selon la ville où ils habitent. C’est une <b>moyenne</b> (le travail à temps partiel et pour une partie de l’année y compte) : elle n’est pas comparable au revenu médian des ménages du recensement. Les villes de moins de ${count3(EARN_MIN_RETURNS)} déclarations, dont la moyenne est trop instable, ne sont pas classées.` });
+    const earnItem = (r) => {
+      const v = r.v.earn_employment, us = ne?.average_employment;
+      return { key: r.key, label: r.name, sub: r.sub, value: v, text: dollars(v), tone: us && v > us * 1.03 ? "good" : us && v < us * 0.97 ? "bad" : null, row: r };
+    };
+    const eOpts = { max: earnRows[0].v.earn_employment, onHover: (x) => link.hover(x ? rowsHighlight(metros, [x.row]) : null), onClick: (x) => metros.focus(x.row) };
+    eBody.insertAdjacentHTML("beforeend", `<h4 class="adv-h4">Les plus élevés</h4>`);
+    barList(eBody, { ...eOpts, rows: earnRows.slice(0, 10).map(earnItem), ariaLabel: "Revenu d’emploi moyen le plus élevé" });
+    eBody.insertAdjacentHTML("beforeend", `<h4 class="adv-h4">Les plus bas</h4>`);
+    barList(eBody, { ...eOpts, rows: earnRows.slice(-5).map(earnItem), ariaLabel: "Revenu d’emploi moyen le plus bas" });
+    if (ne?.average_employment) eBody.insertAdjacentHTML("beforeend", `<p class="adv-note">Moyenne de l’ensemble du Québec : <b>${esc(dollars(ne.average_employment))}</b> (vert au-dessus, rouge au-dessous, à ±3 % près).</p>`);
+  }
+
+  // --- where the income comes from --------------------------------------------------------------------------------
+  const mixCities = metros.rows.filter((r) => EARN_MIX.some((s) => fin(r.v[`mix_${s.key}`])))
+    .sort((a, b) => (b.v.mix_employment ?? 0) - (a.v.mix_employment ?? 0));
+  if (mixCities.length) {
+    const mBody = section(el, { title: "D’où vient le revenu", kicker: `Déclarants, année d’imposition ${ne?.year ?? ""}`, note: "Part du revenu total des déclarants selon la source. Une ville de retraités tire une plus grande part de ses pensions; une ville minière ou industrielle, de l’emploi. Les parts ne totalisent pas tout à fait 100 % (arrondis, déductions)." });
+    if (ne?.mix) {
+      shareBar(mBody, { parts: EARN_MIX.map((s) => ({ key: s.key, label: s.label, value: ne.mix[s.key] || 0, color: s.color, text: fin(ne.mix[s.key]) ? pct(ne.mix[s.key]) : "–" })) });
+    }
+    mBody.insertAdjacentHTML("beforeend", `<h4 class="adv-h4">Les villes, de la plus à la moins tournée vers l’emploi</h4>`);
+    const byKey = new Map(mixCities.map((r) => [r.key, r]));
+    stackedBars(mBody, {
+      rows: mixCities.map((r) => ({ key: r.key, label: r.name, sub: r.sub, parts: Object.fromEntries(EARN_MIX.map((s) => [s.key, r.v[`mix_${s.key}`]])), text: fin(r.v.mix_employment) ? pct(r.v.mix_employment) : "–" })),
+      keys: EARN_MIX.map((s) => ({ key: s.key, label: s.label, color: s.color })),
+      normalize: true, fmt: (v) => pct(v), ariaLabel: "Part de chaque source dans le revenu total, par ville",
+      onHover: (x) => link.hover(x?.row ? rowsHighlight(metros, [byKey.get(x.row.key)]) : null),
+      onClick: (x) => metros.focus(byKey.get(x.row.key)),
+    });
+  }
 
   // --- income vs home value -------------------------------------------------------------------------------------
   const aBody = section(el, { title: "Le coût d’un logement", note: "Valeur médiane des logements selon le revenu médian des ménages. Les lignes pointillées marquent 3, 5 et 8 ans de revenu : au-dessus, les logements sont plus difficiles à payer. Tracez un rectangle pour sélectionner des endroits; survolez la carte pour en trouver un ici." });
@@ -157,7 +196,8 @@ export function mount(ctx) {
   }
   drawU();
 
-  el.insertAdjacentHTML("beforeend", sourcesHtml(data, ["statcan_industry", "statcan_census_cd"], [
+  el.insertAdjacentHTML("beforeend", sourcesHtml(data, ["cra_sipr", "statcan_industry", "statcan_census_cd"], [
+    `Revenus d’emploi et composition du revenu\u00a0: ${esc(ne ? (data.nation.earnings_vintage || "Agence du revenu du Canada") : "Agence du revenu du Canada")}, selon le lieu de résidence des déclarants, pour les villes seulement (l’ARC ne publie rien pour les MRC ni les régions). Ce sont des moyennes de déclarants, non des médianes de ménages.`,
     `Les chiffres des villes et des régions datent de ${esc(data.vintage)}; ceux des MRC, de ${esc(data.countyVintage)}, et peuvent être en retard dans les marchés en forte hausse.`,
     "Les valeurs des logements sont les estimations des propriétaires de leur prix de vente, non des prix de vente réels.",
     "Le rapport loyer ÷ revenu compare deux médianes de ménages différents : c’est un repère approximatif, non la part des locataires qui ont un fardeau excessif.",

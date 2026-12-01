@@ -1,4 +1,4 @@
-# Data sources (18)
+# Data sources (19)
 
 Every source is public and needs no API key. Titles and descriptions shown to the user are in French (`SourceInfo`).
 The Almanach lists exact files, URLs, checksums and caveats from `sources.json`.
@@ -15,6 +15,7 @@ The Almanach lists exact files, URLs, checksums and caveats from `sources.json`.
 | `nrcan_mines` | Natural Resources Canada (OGL–Canada) | Critical-minerals "mines and other primary producing sites", Quebec (10 mines) | resources |
 | `hydroquebec_stations` | Hydro-Québec (© all rights reserved; no open licence, used with attribution) | The page's table of hydroelectric stations: 62 stations, installed MW (36,810 MW), type, river, units, head, years; no coordinates | resources (hydro capacity) |
 | `cehq_dams` | Centre d'expertise hydrique du Québec (no licence stated) | Répertoire des barrages, binary `.xls`: about 8,600 rows, 6,258 dams; the 699 dams of Hydro-Québec's 91 aménagements are kept (NAD83 coordinates, height, year, reservoir); no power | resources (hydro position) |
+| `cra_sipr` | Canada Revenue Agency (OGL–Canada) | Individual tax statistics by area, table 4 (tax year 2024, edition 2026): per RMR/AR and for the province, the returns and dollars of total income and of each source (employment, pension, investment, self-employment, social benefits, other); counts rounded to 10, dollars to 1,000 | cities (earnings) |
 | `mtq_roads` / `mtq_rail` / `mtq_ports` / `mtq_airports` | Ministère des Transports et de la Mobilité durable (CC BY 4.0) | RTSS road network, rail network, port installations, airports (WFS GeoJSON) | infrastructure |
 | `melccfp_parks` | Environment ministry (CC BY 4.0) | Protected-areas registry: Quebec national parks and reserves, marine park, federal parks (ArcGIS REST, generalised 0.005°) | wonders |
 | `mcc_heritage` | Culture ministry (CC BY 4.0) | Répertoire du patrimoine culturel: declared heritage sites (polygons + points), classified buildings | wonders |
@@ -44,6 +45,8 @@ The Almanach lists exact files, URLs, checksums and caveats from `sources.json`.
   layers `bgr_v_sous_route_res_sup_act` (roads, 40 MB), `reseau_chfer_qc` (rail, 15 MB), `port_installation`, `aeroport`. No traffic, tonnage or passenger data exists in open data.
 - **Protected areas:** ArcGIS REST `https://geo.environnement.gouv.qc.ca/donnees/rest/services/Biodiversite/Aires_protegees/MapServer`, layers 4 (national parks of Quebec), 3 (marine park), 18 (federal parks); `HA_LEGAL` is hectares.
 - **Heritage:** Données Québec CKAN resources (`sites_declares_pg/pt.geojson`, `immeubles_classes_pt.geojson`).
+- **CRA tax statistics (SIPR):** `https://www.canada.ca/content/dam/cra-arc/prog-policy/stats/itsa-stats/2024-tax-year/tbl4all2024.csv` (tables 1 to 4: 1 = all returns by total-income bracket, 2 = men, 3 = women, 4 = income by source; only 4 is used). Windows-1252 CSV with a few junk lines and a bilingual header; the parser checks every column label, so a layout change fails loudly.
+  **The server stalls (no error, just a timeout) unless the request has a browser-style `Accept` header** (`text/html,application/xhtml+xml,…`); the source sends one through `Source.download(headers=…)`. Without it both `curl` and Python's `urllib` hang. The Quebec rows are keyed `24` + the CRA area code, which is exactly our 5-digit city id, including the Quebec parts of Ottawa–Gatineau (505), Campbellton (330) and Hawkesbury (502). Licence: the open-data catalogue lists it as OGL–Canada (the CRA page itself states none). Next year's edition has another URL: change `YEAR`/`EDITION` in `sources/cra_sipr.py`.
 - **Hydro-Québec stations:** one HTML page, `https://www.hydroquebec.com/generation/generating-stations.html` (English; the table has "Watersheds" in its header, which is how the parser finds it). Footnote marks are `<sup>`; head can be `88,54` (decimal comma) or `8.7 to 16.1` (the largest is kept); capacity is `1,864`. A page with fewer than 40 stations is an error.
   The "Open data" station list on Données Québec was **not** used (no MW, CC BY-NC).
 - **Dam repertoire:** `https://www.cehq.gouv.qc.ca/depot/Barrages/bd/repertoire_des_barrages.xls` (5 MB; the dam page is `.../barrages/default.asp`, because `.../barrages/` over https answers 500). A real BIFF8 `.xls`, read by `pipeline/core/xls.py`.
