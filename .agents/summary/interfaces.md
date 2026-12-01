@@ -41,7 +41,7 @@ Documented in `docs/DATA_CONTRACTS.md`.
 | `loadData(name)` | Load an optional `web/data/<name>.json`; a 404 means no data |
 | `setHighlight` | Highlight cells on the map |
 
-Hit items on built-in layers have the shape `{kind, data}` with `kind` in `fort`, `range`, `port`, `airport`, `wonder`, `route`.
+Hit items on built-in layers have the shape `{kind, data}` with `kind` in `fort`, `range`, `port`, `airport`, `wonder`, `route` (`fort`, `range` and `route` are never produced: their data files are not requested).
 
 ## URL hash
 

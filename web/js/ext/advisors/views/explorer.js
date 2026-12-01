@@ -44,7 +44,7 @@ export async function mount(ctx) {
   const { app, data, el, link } = ctx;
   // Columns from the optional files (garrisons and defense $, industry districts, citizen mixes): loaded on demand,
   // only when the Explorer opens, and added to the levels once.
-  await extendData(data, ["military", "districts", "citizens"]);
+  await extendData(data, ["districts", "citizens"]); // no military.json for Quebec
   const avail = ["states", "metros", "counties"].filter((k) => data.levels[k]);
   const saved = load() || {};
   const st = {

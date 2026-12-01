@@ -23,8 +23,6 @@ export const ADVISORS = [
   { id: "knowledge", name: "Savoir", role: "Érudit royal", color: "#4a86d6", dark: "#0a1c3a", blurb: "Diplômes, large bande et main-d’œuvre scientifique.", load: () => import("./views/knowledge.js") },
   { id: "land", name: "Territoire", role: "Arpenteur général", color: "#6e9a3c", dark: "#18280a", blurb: "Forêt, terres agricoles et villes : ce qui recouvre le Québec.",
     load: () => import("./views/land.js") },
-  { id: "military", name: "Armée", role: "Général", color: "#8796ab", dark: "#141b26", blurb: "Bases et champs de tir, effectifs et dépenses de défense par région, et où vivent les vétérans.",
-    load: () => import("./views/military.js") },
   { id: "commerce", name: "Commerce", role: "Maître du commerce", color: "#2fa4b8", dark: "#062630", blurb: "Les ports, les aéroports, les routes et le rail qui relient le Québec.",
     load: () => import("./views/commerce.js") },
   { id: "culture", name: "Culture", role: "Gardien des merveilles", color: "#c25b9a", dark: "#2e0c22", blurb: "Merveilles du territoire : parcs nationaux, sites patrimoniaux et immeubles classés.",
@@ -37,7 +35,6 @@ const COUNCIL = (() => {
   const g = [
     { label: "Richesse et travail", ids: ["economy", "prosperity", "commerce", "energy"] },
     { label: "Population et territoire", ids: ["people", "knowledge", "culture", "land"] },
-    { label: "Défense", ids: ["military"] },
     { label: "Vos propres questions", ids: ["explorer"] },
   ];
   const listed = new Set(g.flatMap((x) => x.ids));

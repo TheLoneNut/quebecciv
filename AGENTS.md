@@ -50,11 +50,13 @@ quebecciv draws the real nation of Quebec as a hex strategy map (a Quebec transl
 - **Offline:** `--offline` must never touch the network. Sources must skip discovery requests ("is there a newer year?") when `self.offline` is true.
 - **Selection rules are data.** Rules that pick wonders, forts, routes and districts are published as text inside the JSON and shown in the UI. Keep that text in sync with the code.
 - **Map layers:** register through `app.registerStaticLayer`. The cache key is each layer's `id`, `visible()` and `sig()`, so change `sig()` whenever the art must redraw. Nothing may animate continuously. Keep a layer under about 3 ms per cache render.
-- **Hit item shape** on built-in layers is `{kind, data}` with `kind` one of `fort`, `range`, `port`, `airport`, `wonder`, `route`. Advisors rely on it. (`fort` and `route` have no Quebec data but the code paths stay.)
+- **Hit item shape** on built-in layers is `{kind, data}` with `kind` one of `fort`, `range`, `port`, `airport`, `wonder`, `route`. Advisors rely on it. (`fort`, `range` and `route` have no Quebec data and are never requested (`military` and `trade` are not in `EAGER_DATA`), but the code paths stay. To bring one back: add its file, list it in `EAGER_DATA` (`main.js`) and in the loop and `TOGGLES` of `ext/layers/index.js`, and re-register the Armée advisor.)
 - **Everything the user sees is Québec French**, written directly in the JS and in the pipeline's published text (no i18n layer). Code, identifiers, comments and docs stay English.
 - **Terminology:** a "state" is one of the 17 administrative regions (`abbr` is the official number "01"…"17"); a "county" is one of the 98 MRC (census divisions, 4-digit CDUID); a city id is the 5-digit CMA/CA id (e.g. 24462). Currency is CAD.
 - **Windows:** `Path.replace` can fail with WinError 5 while a file is being served; use `core.store.replace_file`.
 - **License credit:** keep Karpathy's MIT copyright in `LICENSE`; the CC BY sources (ISQ, Transports Québec, MELCCFP, MCC) are credited through the Almanach (`sources.json`).
+
+- **Visit statistics:** `web/index.html` loads GoatCounter (page loads only, cookieless). Hash changes are not counted.
 
 ## Things not in the repo
 <!-- tags: tooling -->

@@ -15,7 +15,8 @@ const MUSD = 1e6; // trade.json values are million dollars
 
 export async function mount(ctx) {
   const { app, el, link, data } = ctx;
-  const [trade, infra] = await Promise.all([app.loadData("trade"), app.loadData("infrastructure")]);
+  const trade = null; // no trade.json for Quebec: the freight parts below stay off
+  const infra = await app.loadData("infrastructure");
   if (!trade && !infra) {
     el.innerHTML = `<p class="adv-empty pad">Les données sur le fret, les ports et les aéroports ne sont pas encore disponibles pour le Québec : le Maître du commerce n'a rien à rapporter.</p>`;
     return {};

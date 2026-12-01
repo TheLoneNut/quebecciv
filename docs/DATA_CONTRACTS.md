@@ -250,10 +250,12 @@ a `check(web_dir)`. Shared rules:
   A value that is a **lower bound** (suppressed parts left out) says so (`lower_bound: true` or a `suppressed` count).
 * Rules that pick things (districts, wonders) are published inside the file as text (`rule` / `rules`) so the UI and the
   Almanach can quote them.
-* **Loading** (browser): `infrastructure`, `military`, `wonders`, `trade` load eagerly right after the first frame (keep
-  each **under ~300 kB**); `citizens`, `districts`, `disasters` load on demand with `app.loadData(name)`.
+* **Loading** (browser): `infrastructure` and `wonders` load eagerly right after the first frame (keep each
+  **under ~300 kB**); `citizens`, `districts`, `disasters` load on demand with `app.loadData(name)`.
 * **Not produced for Quebec** (no open data, or not wired yet): `citizens.json`, `trade.json`, `military.json`,
-  `disasters.json`. The browser treats the 404 as "no data". Their usaciv shapes are in the usaciv repository.
+  `disasters.json`. The browser never requests `military` or `trade` (they are not in `EAGER_DATA` in `main.js`; to
+  bring one back, add it there and to `ext/layers/index.js`). `citizens` and `disasters` are still requested on demand and
+  the 404 is treated as "no data". Their usaciv shapes are in the usaciv repository.
 
 ### districts.json (lazy)
 
@@ -369,7 +371,7 @@ saved by `download_prefix()` has a `partial` note in the manifest, and its `sha2
 ## Browser extension API (window.__app; main.js "extension API", app/api.js)
 
 Extensions live in `web/js/ext/<name>/index.js` and export `install(app)`; `ext/index.js` loads `cityView`, `advisors` and
-`layers` (roads, rail, ports, airports and wonders; the fort and trade-route layers stay in the code but have no data for Quebec). The API:
+`layers` (roads, rail, ports, airports and wonders; the fort, restricted-land and trade-route layers stay in the code but have no data for Quebec and no switch). The API:
 
 **Data.**
 * `app.data.<name>`: the core files (`world`, `cities`, `states`, `nation`, `lenses`, `resources`, `sources`) are loaded

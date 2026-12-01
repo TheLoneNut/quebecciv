@@ -14,8 +14,8 @@ Use `python -m pipeline serve` (port 8765) or any static host.
 | `ui/` | DOM panels: lens dock and legend, city/state panels, Almanach (`pedia.js`), tooltip, minimap |
 | `app/` | App API (`api.js`), URL hash state (`urlstate.js`), search, share |
 | `ext/cityView/` | City View: a docked screen for one city (citizens, districts, economy, jobs, resources, peers) |
-| `ext/advisors/` | Ten advisors (`index.js` lists them: energy, economy, people, prosperity, knowledge, land, military, commerce, culture, explorer); `core/` (data model, fields, charts, tables, scatter) and `views/` |
-| `ext/layers/` | Map-art layers: roads, rail, ports, airports, wonders (forts and trade routes stay in the code without data); `model.js` turns the JSON into placed sites, `tips.js` writes the tooltips |
+| `ext/advisors/` | Nine advisors (`index.js` lists them: energy, economy, people, prosperity, knowledge, land, commerce, culture, explorer; `views/military.js` is unreferenced); `core/` (data model, fields, charts, tables, scatter) and `views/` |
+| `ext/layers/` | Map-art layers: roads, rail, ports, airports, wonders (the fort, restricted-land and trade-route layers stay in the code but have no switch and their files are never requested); `model.js` turns the JSON into placed sites, `tips.js` writes the tooltips |
 
 `docs/DATA_CONTRACTS.md` documents the extension API (`registerStaticLayer`, `registerOverlay`, `registerMode`, `addMapToggle`, `loadData`, `setHighlight`) and which fields the extensions read.
 
@@ -23,7 +23,7 @@ Use `python -m pipeline serve` (port 8765) or any static host.
 
 There is **no i18n layer**: French is written directly in the JS (about 1,400 strings were translated by hand) and in the pipeline's published text.
 Conventions: decimal comma, narrow/non-breaking spaces before `%`, `$`, `G$`, `k`, `M` (see `format.js`: `fixed()`, compact "73,9 k" / "9,1 M" / "2 G", money "310 G$", percent "8,4 %").
-Rows with no data are hidden in the info panel. An advisor whose file is missing shows "pas encore disponibles pour le Québec" (military, and the trade part of Commerce).
+Rows with no data are hidden in the info panel. An advisor whose file is missing shows "pas encore disponibles pour le Québec" (Commerce has no freight part: it never requests `trade`).
 `METRO_MIN` is 50 k (BIG 100 k) in the yield/economy/knowledge/people/prosperity views, because Quebec has no 1 M+ metro except Montréal.
 
 ## What the browser expects of the data (traps)
@@ -42,6 +42,10 @@ Rows with no data are hidden in the info panel. An advisor whose file is missing
 Steps: `{"wait": ms}`, `{"eval": "expr"}` (awaited), `{"click": "css"}`, `{"shot": "name.png"}`, `{"text": "css"}`, `{"size": [w, h]}`. It prints every console error and
 failed request (the 404s for optional files are expected). It has a 150 s watchdog. On Windows launch it with `Start-Process … -RedirectStandardOutput` and `WaitForExit`, and write the steps file as
 UTF-8 **without BOM**. Syntax check all modules with `node --check` before a run.
+
+## Visit statistics
+
+`web/index.html` loads GoatCounter (`thelonenut.goatcounter.com`, cookieless) before `main.js`. It counts page loads only: the `#` hash (lens, city, advisor) is not seen, and it ignores `localhost`. Per-lens or per-city events are not implemented; the natural hook is the `s !== entrySig` branch of `createHashState.write()` in `app/api.js` (it fires on lens, selection and extension-key changes, not on pans). The GitLab Pages deploy ships the same file.
 
 ## Art
 

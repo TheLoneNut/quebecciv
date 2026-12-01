@@ -18,7 +18,7 @@ The authoritative reference is `docs/DATA_CONTRACTS.md`. This file is a map of i
 | `nation.json` | `cities` | Nation totals, yield definitions | Yield report |
 | `sources.json` | `catalog` | Almanach bibliography | Pedia, all source citations |
 
-Optional files with no Quebec data: `trade`, `military`, `disasters`, `citizens`. A 404 means "no data".
+Optional files with no Quebec data: `trade`, `military`, `disasters`, `citizens`. A 404 means "no data". The browser no longer requests `trade` or `military` at all; it still requests `citizens` (City View, Explorer) and `disasters` (Culture advisor).
 
 ## Core identifiers
 

@@ -56,8 +56,9 @@ docs/               DATA_CONTRACTS.md, SOURCE_MAPPING.md
 
 Plain ES modules and Canvas 2D. `web/js/main.js` is the app shell (state, input, draw loop; builds `window.__app`). Core
 files are loaded first (`world`, `cities`, `states`, `nation`, `lenses`, `resources`, `sources`); optional files
-(`infrastructure`, `wonders`, `military`, `trade` eagerly after the first frame; `districts`, `citizens`, `disasters`,
-`counties` on demand) come through `app.loadData(name)` and a missing file (404) simply means "no data".
+(`infrastructure`, `wonders` eagerly after the first frame; `districts`, `citizens`, `disasters`, `counties` on demand)
+come through `app.loadData(name)` and a missing file (404) simply means "no data". `military` and `trade` are never
+requested (no Quebec data); `citizens` and `disasters` still 404 when City View, the Explorer or the Culture advisor open.
 Extensions (`web/js/ext/`: `cityView`, `advisors`, `layers`) use the app API documented in `docs/DATA_CONTRACTS.md`.
 See [browser.md](browser.md).
 
