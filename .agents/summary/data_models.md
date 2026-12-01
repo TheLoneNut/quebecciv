@@ -18,7 +18,7 @@ The authoritative reference is `docs/DATA_CONTRACTS.md`. This file is a map of i
 | `nation.json` | `cities` | Nation totals, yield definitions | Yield report |
 | `sources.json` | `catalog` | Almanach bibliography | Pedia, all source citations |
 
-Optional files with no Quebec data: `trade`, `military`, `disasters`. A 404 means "no data". The browser no longer requests `trade` or `military` at all; it still requests `disasters` (Culture advisor). `citizens.json` (built by `pipeline/build/citizens.py` from `statcan_citizens`) has the Census 2021 rows per city: workforce, age, commute, education, nativity, and birthplace for the 7 RMR; see `docs/DATA_CONTRACTS.md`.
+Optional files with no Quebec data: `trade`, `military`. A 404 means "no data". The browser no longer requests them at all. `disasters.json` (built by `pipeline/build/disasters.py`) has `events` (ministry civil security events since 2020) and `costly` (CDD events of 50 M$ or more, unadjusted dollars); see `docs/DATA_CONTRACTS.md`. `citizens.json` (built by `pipeline/build/citizens.py` from `statcan_citizens`) has the Census 2021 rows per city: workforce, age, commute, education, nativity, and birthplace for the 7 RMR; see `docs/DATA_CONTRACTS.md`.
 
 ## Core identifiers
 

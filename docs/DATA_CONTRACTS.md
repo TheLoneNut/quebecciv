@@ -275,9 +275,9 @@ a `check(web_dir)`. Shared rules:
   Almanach can quote them.
 * **Loading** (browser): `infrastructure` and `wonders` load eagerly right after the first frame (keep each
   **under ~300 kB**); `citizens`, `districts`, `disasters` load on demand with `app.loadData(name)`.
-* **Not produced for Quebec** (no open data, or not wired yet): `trade.json`, `military.json`, `disasters.json`.
+* **Not produced for Quebec** (no open data, or not wired yet): `trade.json`, `military.json`.
   The browser never requests `military` or `trade` (they are not in `EAGER_DATA` in `main.js`; to bring one back, add it
-  there and to `ext/layers/index.js`). `disasters` is still requested on demand and the 404 is treated as "no data".
+  there and to `ext/layers/index.js`).
   Their usaciv shapes are in the usaciv repository.
 
 ### citizens.json (lazy)
@@ -326,6 +326,52 @@ Who lives in each city (Census 2021), as rows of categories that the City View d
 * The census counts people where they live, including the Quebec part only for Ottawa–Gatineau, Campbellton and
   Hawkesbury. `cities.json` `population` is an estimate and can differ from the census total of the `age` row (for
   Campbellton, 2 967 against 1 350).
+
+### disasters.json (lazy)
+
+Two halves for the Culture advisor's "Sinistres" section, built by `pipeline/build/disasters.py`:
+`events` (civil security events of the ministère de la Sécurité publique, since June 2020, from `msp_securite_civile`) and
+`costly` (disasters of the Canadian Disaster Database that touched Quebec and cost at least 50 M$, from `cdd`). The
+halves have neutral names; the usaciv file had `fema` and `noaa`.
+
+```jsonc
+{
+  "version": 1, "vintage": {"events": "Événements de sécurité civile, depuis juin 2020", "costly": "BDC, extrait jusqu'en 2022"},
+  "sources": ["msp_securite_civile", "cdd"],
+  "events": {
+    "window": ["2020-01-22", "2026-11-26"], "as_of": "2026-11-26", "recent_days": 365, "rule": "...",
+    "types": [{"id": "flood", "name": "Inondations et eaux"}, ...],           // 8 hazard groups, in display order
+    "national": {"total": 1005, "by_type": {"flood": 141, ...}},               // distinct events
+    "regions":  {"16": {"total": 157, "by_type": {"flood": 20, ...}}},         // keyed by region number
+    "counties": {"columns": ["geoid", "total", "flood", ..., "other", "last_date"], "rows": [["2494", 57, 12, ..., "2026-09-17"]]},
+    "recent": [{"id": "9d1cbc4c", "date": "2026-11-26", "state": "16", "type": "hazmat", "title": "Incendie - ...",
+                "incident_type": "Matières dangereuses", "areas": 5, "statewide": false, "counties": ["2457"], "severity": "Mineure"}],
+    "placed": 3985, "unplaced": 0                                              // rows put on the map / dropped
+  },
+  "costly": {
+    "years": [1983, 2022], "unit": "dollars canadiens de l'année de l'événement, non ajustés", "threshold": 50000000,
+    "final": false, "rule": "...",
+    "national": {"events": 16, "cost": 6304340260,
+                 "by_year": [{"year": 1983, "events": 1, "cost": 54000000}, ...],            // every year of `years`, zeros included
+                 "costliest": [{"name": "Tempête hivernale – ... (1998)", "year": 1998, "cost": 4635720433, "deaths": 35,
+                                "shared": true, "regions": ["16"]}]},
+    "regions": {"16": {"count": {"Inondation": 2}, "cost": {"Inondation": 150000000}}}       // keyed by the CDD's event type
+  }
+}
+```
+
+* An **event** is one operational file (`dossier`) of the ministry; it has one row per affected municipality. It counts once in
+  the total, once per hazard group, and once per region or MRC it touches, so regions and MRC do **not** add up to the total.
+  A hazard the table `TYPES` of the builder does not list falls into `other`. Rows are placed on the hex at their point; a row
+  with no point on Quebec land is dropped (`unplaced`). Only finished events are published; minor ones are included.
+* `recent`: events reported in the last `recent_days` before `as_of`, newest first, at most 60. `state` is the region where most
+  of its rows are, `type` the hazard group of most rows, `areas` the number of municipalities, `counties` the 4-digit MRC ids.
+* `costly`: costs are the database's total estimate **in dollars of the year of the event, not adjusted**; an event with no
+  published cost is not counted (the totals are minimums; the rule text says how many are left out). An event that also touched
+  other provinces keeps its whole cost and has `shared: true`. A region's `count` and `cost` are those of the events whose point
+  or polygon falls in it (an event whose point lies outside Quebec has no region), so they overlap between regions.
+* The CDD extract ends in 2022 (`final: false`: the database is updated now and then); the ministry's file is current.
+* A county lens `disasters` (events per MRC) is not produced yet: the advisor only offers it if `lenses.json` has it.
 
 ### districts.json (lazy)
 

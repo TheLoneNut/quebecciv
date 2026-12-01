@@ -16,7 +16,7 @@
 | 3,100 counties, 50 states, ~380 CBSA | 98 MRC, 17 regions, 32 CMA/CA |
 | ACS, BEA, BLS QCEW, NLCD, EIA, MSHA, FAA, USACE, NPS, IPEDS, ... | Statistics Canada, ISQ, NRCan, Transports Québec, MELCCFP, MCC (see data_sources.md) |
 | Yields from ACS job counts; Gold = BEA GDP | Yields from Census 2021 employed residents; Or = ISQ regional GDP |
-| 12 US-only builders (trade, military, disasters, ...) | Dropped or not ported (below); `citizens` was ported from the 2021 Census |
+| 12 US-only builders (trade, military, ...) | Dropped or not ported (below); `citizens` and `disasters` were ported from Quebec and Canadian open data |
 
 ## Not produced, and why
 
@@ -24,7 +24,7 @@
 |---|---|---|
 | `trade.json` (freight flows) | No Canadian equivalent of FAF5 by metro | An open origin-destination freight dataset |
 | `military.json` | No open installation list or spending by region | An open dataset of DND sites |
-| `disasters.json` | Canadian Disaster Database has no scriptable access found | A downloadable CSV with municipality or coordinates |
+| `disasters.json` | Done (`msp_securite_civile` since June 2020, `cdd` extract to 2022, 50 M$ threshold, costs unadjusted, `events` / `costly` instead of `fema` / `noaa`). No `disasters` map lens yet | Add the lens (events per MRC) if wanted; refresh the CDD extract URL when the publisher replaces it |
 | `citizens.json` | Done (`statcan_citizens` + `citizens` builder, tables 98-10-0020/0300/0302/0309/0455/0457/0594). Places of birth only exist for the 7 RMR; Campbellton and Hawkesbury have rows missing (suppressed cells). Occupation uses the 10 NOC broad categories folded into the 9 figure kinds (arts, culture and sport join education and law; business, finance and administration is `clerk`; sales and services is `service`) | Keep the key sets in step with `render/art/people.js` |
 | Port tonnage, airport passengers | Not in open data | Port-authority annual reports, Transport Canada statistics |
 | University wonder rule | No per-institution open data | Open enrolment or research-funding data by institution |
@@ -40,7 +40,7 @@
 - Census 2021 counts are randomly rounded to multiples of 5; the reference week (May 2021) was under pandemic restrictions; 2020 income includes pandemic benefits.
 - The Culture advisor still contains usaciv sections (faith, amenities, disasters) that render nothing without their lenses/files.
 - The browser's `fort`, `range` and `route` layers and the `university` wonder kind remain in the code with no Quebec data.
-- `military` and `trade` are not requested by the browser, and the Armée advisor and the Militaire / Routes commerciales map switches were removed. The drawing code (forts, restricted land, trade arcs, `views/military.js`, `extendMilitary`) is dead code kept for when data exists. `disasters.json` still 404s when its view opens.
+- `military` and `trade` are not requested by the browser, and the Armée advisor and the Militaire / Routes commerciales map switches were removed. The drawing code (forts, restricted land, trade arcs, `views/military.js`, `extendMilitary`) is dead code kept for when data exists.
 - CI only deploys `web/` to GitHub Pages and GitLab Pages; nothing runs the tests or `pipeline check` automatically.
 
 ## Ideas

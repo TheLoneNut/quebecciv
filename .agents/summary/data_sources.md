@@ -9,6 +9,8 @@ The Almanach lists exact files, URLs, checksums and caveats from `sources.json`.
 | `statcan_population` | Statistics Canada (OGL–Canada) | July 1st estimates 2001–2025 on 2021 boundaries: tables 17-10-0148 (CMA/CA), -0150 (regions), -0152 (MRC), 17-10-0005 (Quebec as a whole) | cities, states, counties, lenses |
 | `statcan_industry` | Statistics Canada (OGL–Canada) | Census 2021 employed/unemployed and 20 NAICS sectors: 98-10-0594 (CMA/CA + Quebec as a whole), 98-10-0592 (CD) | yields, jobs, districts |
 | `statcan_citizens` | Statistics Canada (OGL–Canada) | Census 2021, cells read through the WDS: age 98-10-0020, education 0309, immigrant status 0300, place of birth 0302 (RMR only), commuting 0457 + place of work 0455, occupation (NOC broad) 0594; counts rounded to 5, 95 % intervals kept | `citizens.json` (City View, Explorer) |
+| `msp_securite_civile` | Ministère de la Sécurité publique du Québec (CC BY 4.0) | Civil security events since June 2020 (WFS CSV: hazard, municipality, severity, dates, point, operational file) | `disasters.json` `events` |
+| `cdd` | Public Safety Canada, Canadian Disaster Database (OGL–Canada) | French .xlsx extract to 2022, events touching Quebec (cost in dollars of the event year, point or polygon), read with `core/xlsx.py` | `disasters.json` `costly` |
 | `statcan_census_cd` | Statistics Canada (OGL–Canada) | Ten Census 2021 tables for the 98 MRC: 98-10-0022 age, -0173 language, -0307 immigration, -0387 education, -0057 household income, -0103 low income, -0232 tenure, -0293 Indigenous identity, -0352 visible minorities, -0354 religion; 23 values per MRC | lenses, counties |
 | `isq_gdp` | Institut de la statistique du Québec (CC BY 4.0) | Regional GDP by industry 2011–2024 (2024 estimated), 17 regions + 7 CMAs, 18 industry lines | Or yield, gdp_by_industry |
 | `nrcan_landcover` | Natural Resources Canada (OGL–Canada) | Land Cover of Canada 2020, 19 classes, 1 km, EPSG:3978 | world cover, pct, lenses |
@@ -60,5 +62,5 @@ The Almanach lists exact files, URLs, checksums and caveats from `sources.json`.
 - Wikidata (about four stations in the Quebec window; the SPARQL transitive query times out).
 - MERN mines API (mines without coordinates) and the SIGEOM file server (was in maintenance).
 - Montréal and Québec city portals (sub-city detail only; nothing nation-wide).
-- Open datasets for trade flows, military installations, disasters, per-university data, port tonnage, airport passengers: none found.
+- Open datasets for trade flows, military installations, per-university data, port tonnage, airport passengers: none found.
 - "Carte de couverture terrestre à haute résolution du Québec méridional, édition 2026" (GeoTIFF): a candidate to refine land cover in the populated south.
