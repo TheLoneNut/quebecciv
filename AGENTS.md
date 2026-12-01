@@ -14,7 +14,7 @@ quebecciv draws the real nation of Quebec as a hex strategy map (a Quebec transl
 
 | Path | What is there |
 |---|---|
-| `pipeline/core/` | Cached downloads with manifest (`fetch.py`), `Source` base class, projections (`geo.py`), GeoTIFF reader (`geotiff.py`), hex grid (`hexgrid.py`), atomic JSON IO (`store.py`). |
+| `pipeline/core/` | Cached downloads with manifest (`fetch.py`), `Source` base class, projections (`geo.py`), GeoTIFF reader (`geotiff.py`), old `.xls` reader (`xls.py`), hex grid (`hexgrid.py`), atomic JSON IO (`store.py`). |
 | `pipeline/sources/` | One module per publisher. Auto-discovered. |
 | `pipeline/build/` | Builders (`REQUIRES`, `PRODUCES`, `build()`). Auto-discovered, run in dependency order. `yields.py`, `growth.py` and `locator.py` are helpers, not builders. |
 | `pipeline/check.py` | Data-quality gate. Also runs each builder's own `check(web_dir)`. |
@@ -51,6 +51,7 @@ quebecciv draws the real nation of Quebec as a hex strategy map (a Quebec transl
 - **Selection rules are data.** Rules that pick wonders, forts, routes and districts are published as text inside the JSON and shown in the UI. Keep that text in sync with the code.
 - **Map layers:** register through `app.registerStaticLayer`. The cache key is each layer's `id`, `visible()` and `sig()`, so change `sig()` whenever the art must redraw. Nothing may animate continuously. Keep a layer under about 3 ms per cache render.
 - **Hit item shape** on built-in layers is `{kind, data}` with `kind` one of `fort`, `range`, `port`, `airport`, `wonder`, `route`. Advisors rely on it. (`fort`, `range` and `route` have no Quebec data and are never requested (`military` and `trade` are not in `EAGER_DATA`), but the code paths stay. To bring one back: add its file, list it in `EAGER_DATA` (`main.js`) and in the loop and `TOGGLES` of `ext/layers/index.js`, and re-register the Armée advisor.)
+- **Hydro stations are a hand-made join.** Hydro-Québec's table has MW but no coordinates; the CEHQ dam repertoire has coordinates but no MW. `HYDRO_SITES` in `pipeline/build/resources.py` maps station name → dam number (+ a name `hint`). When Hydro-Québec renames a station or the repertoire renumbers a dam, the builder prints it instead of moving the station; fix the table. Never place a station by guess.
 - **Everything the user sees is Québec French**, written directly in the JS and in the pipeline's published text (no i18n layer). Code, identifiers, comments and docs stay English.
 - **Terminology:** a "state" is one of the 17 administrative regions (`abbr` is the official number "01"…"17"); a "county" is one of the 98 MRC (census divisions, 4-digit CDUID); a city id is the 5-digit CMA/CA id (e.g. 24462). Currency is CAD.
 - **Windows:** `Path.replace` can fail with WinError 5 while a file is being served; use `core.store.replace_file`.

@@ -26,7 +26,6 @@
 | `military.json` | No open installation list or spending by region | An open dataset of DND sites |
 | `disasters.json` | Canadian Disaster Database has no scriptable access found | A downloadable CSV with municipality or coordinates |
 | `citizens.json` | Needs per RMR/AR: occupation, age groups, commuting, education, place of birth. The CMA-level 98-10 tables exist (e.g. 98-10-0384, 98-10-0302) but are not wired | Find the tables' coordinates through WDS metadata and add a source + builder |
-| Hydro stations in `resources` | No open capacity per station (Hydro-Québec's list is CC BY-NC and has no MW; Wikidata has ~4) | A reliable CSV of station, MW, coordinates with a citable licence |
 | Port tonnage, airport passengers | Not in open data | Port-authority annual reports, Transport Canada statistics |
 | University wonder rule | No per-institution open data | Open enrolment or research-funding data by institution |
 
@@ -36,6 +35,7 @@
 - City `median_income`, `median_rent`, `home_value`, `rent_burden` are null (the income table is per MRC; a CMA table could fill the first).
 - Median lenses (age, income) averaged over hexes that mix MRC are approximations; Nord-du-Québec is one huge MRC.
 - Mines: only critical-minerals producers (10), size unknown; gold and iron mines that produce nothing critical are missing.
+- Hydro: 40 stations of 100 MW or more are mapped at their main dam (the dam can be some km from the powerhouse); Romaine-4 has no dam in the repertoire and is not placed; no energy produced, only installed capacity. Hydro-Québec's page has no open licence (used with attribution, a decision of the project owner) and the dam repertoire states no licence and warns that it is not systematically validated.
 - Census 2021 counts are randomly rounded to multiples of 5; the reference week (May 2021) was under pandemic restrictions; 2020 income includes pandemic benefits.
 - The Culture advisor still contains usaciv sections (faith, amenities, disasters) that render nothing without their lenses/files.
 - The browser's `fort`, `range` and `route` layers and the `university` wonder kind remain in the code with no Quebec data.

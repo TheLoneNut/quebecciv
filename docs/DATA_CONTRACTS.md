@@ -140,7 +140,9 @@ Also, per region:
 ```jsonc
 "land": {"forest": 0.867, "crop": 0.11, "pasture": null, "grass": 0.006, "shrub": 0.008, "wetland": 0.001,
          "developed": 0.007},   // 0..1 fractions: the mean of world.json pct over the region's cells that have land-cover samples
-"energy": null                  // the usaciv energy summary has no Quebec equivalent yet
+"energy": {"unit": "MW", "total": 12345, "by_type": {"hydro": 12000, "wind": 345},   // installed MW of the mapped power sites
+           "sites": {"hydro": 5, "wind": 2}, "note": "..."}   // (resources.json items of every MW type; a region with
+                                                              //  none gets zeros); null if resources.json is not built
 ```
 
 ## nation.json
@@ -208,7 +210,10 @@ them): each value is an integer index into `categories` (or null); `"categories"
 }
 ```
 
-Types today: `wind` (farms of at least 100 MW, `value` = the whole farm's MW) and seven mine types (`lithium`, `niobium`,
+Types today: `hydro` (Hydro-Québec stations of at least 100 MW, `value` = the installed MW of the station, or of the
+stations that share one dam, which are one item with their MW added; placed at the main dam of the Répertoire des barrages,
+so the position can be a few km from the powerhouse; a station with no registered dam is left out), `wind` (farms of at
+least 100 MW, `value` = the whole farm's MW) and seven mine types (`lithium`, `niobium`,
 `nickel`, `titanium`, `graphite`, `gold`, `iron`; `value: null`, the size is not published). `state` is the region
 number of the hex; `cbsa` is the id of the cities.json city whose member MRC contain the MRC at the hex's centre, or
 null. `summary.national` has every type in `types`; `value` is the sum of the items' values, or `null` for a type whose

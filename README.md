@@ -6,7 +6,7 @@ translation, into Quebec data and into Québec French, of Andrej Karpathy's MIT-
 and every word the user sees are Quebec's.
 
 Hex terrain comes from elevation and land-cover data. Cities have yield banners built from GDP and job counts.
-Resources are real wind farms and mines. Roads, railroads, ports, airports and wonders sit on the tiles. There are
+Resources are real hydroelectric stations, wind farms and mines. Roads, railroads, ports, airports and wonders sit on the tiles. There are
 lenses, a City View with districts, and a council of Advisors for slicing the data. Every number traces back to a
 public source in the in-app **Almanach**.
 
@@ -28,7 +28,7 @@ this repository are in English.
   Turn them on and off from the **Carte** menu.
 - **Wonders.** 46 wonders, each chosen by a published rule: the largest national parks, the other park units, the
   declared heritage sites and a hand-picked set of classified buildings.
-- **Resources.** The 20 wind farms of 100 MW or more and the 10 mines of the critical-minerals list.
+- **Resources.** The 40 hydroelectric stations of 100 MW or more, the 20 wind farms of 100 MW or more and the 10 mines of the critical-minerals list.
 - **Lenses.** Colour the map by population density, median age, immigrants, visible minorities, Indigenous identity,
   mother tongue (French, English), bilingualism, income, low income, degrees, homeownership, religion, forest,
   farmland and built-up land. The legend is a histogram you can brush, and it states the caveats.
@@ -47,7 +47,9 @@ Some usaciv layers have no open data for Quebec, and are absent rather than fake
 - **Citizens (the person icons of the City View):** needs census tables by metropolitan area that are not wired yet.
 - **Ports and airports:** located and classified, but there is no tonnage or passenger count in open data, so
   nothing is ranked by activity.
-- **Hydroelectric stations,** Quebec's largest resource: no open dataset gives a capacity per station.
+- **Hydroelectric stations,** Quebec's largest resource: the 40 stations of 100 MW or more are placed at their main dam
+  (capacity from Hydro-Québec's own table, positions from the dam repertoire), so a position can be some km from the
+  powerhouse and Romaine-4 is not placed. There is no production (energy) figure, only installed capacity.
 - **Wonders:** no university rule (no per-institution open data) and no visitor counts.
 - **Îles-de-la-Madeleine** are smaller than a 10 km hex of land at the map's resolution and are missing from the lenses.
 
@@ -81,7 +83,7 @@ cache. `python -m pipeline all --offline` never touches the network.
 ```
 pipeline/
   core/       shared plumbing: cached downloads with a provenance manifest (fetch.py), the Source base class,
-              projections (geo.py), GeoTIFF reader (geotiff.py), hex grid (hexgrid.py), atomic JSON IO (store.py)
+              projections (geo.py), GeoTIFF reader (geotiff.py), old .xls reader (xls.py), hex grid (hexgrid.py), atomic JSON IO (store.py)
   sources/    one module per data source: fetch() raw files, process() → data/interim/<id>.json
   build/      builders that put the sources onto the hex map → web/data/*.json
   check.py    validates web/data against docs/DATA_CONTRACTS.md and prints a data-quality report
@@ -146,6 +148,8 @@ checksums and caveats.
 | Protected areas registry | MELCCFP | CC BY 4.0 | Park wonders |
 | Répertoire du patrimoine culturel | Ministère de la Culture et des Communications | CC BY 4.0 | Heritage wonders |
 | Canadian Wind Turbine Database; critical minerals | Natural Resources Canada | OGL – Canada | Resources |
+| Hydroelectric stations table | Hydro-Québec | © Hydro-Québec, no open licence (used with attribution) | Resources: capacity |
+| Répertoire des barrages | Centre d'expertise hydrique du Québec | none stated | Resources: station positions |
 
 ### Reading the map honestly
 

@@ -46,7 +46,7 @@ export function mount(ctx) {
   top.innerHTML = tiles([
     { label: "Puissance cartographiée", value: mw(totalMW), sub: `${int(sites)} sites` },
     { label: "Mines", value: int(groups.find((g) => g.id === "mines")?.types.reduce((a, t) => a + (nat[t]?.count || 0), 0) || 0), sub: "au-dessus des seuils de taille" },
-    { label: "Hydroélectricité", value: nat.hydro ? mw(nat.hydro.value) : "–", sub: nat.hydro ? "centrales cartographiées" : "capacité par centrale non publiée en données ouvertes" },
+    { label: "Hydroélectricité", value: nat.hydro ? mw(nat.hydro.value) : "–", sub: nat.hydro ? `${int(nat.hydro.count)} centrales d’au moins 100\u00a0MW` : "aucune centrale cartographiée" },
   ]) + `<p class="adv-callout">${esc(res.summary?.note || "Totaux des sites cartographiés seulement.")}</p>`;
 
   // --- national mix ---------------------------------------------------------------------------------------------
@@ -179,8 +179,9 @@ export function mount(ctx) {
       <p>${esc(ty.description)}</p><span class="src">Source\u00a0: ${esc(src ? `${src.title} (${src.vintage || src.publisher})` : ty.source)}</span></div></div>`;
   }).join("")}`).join("");
 
-  el.insertAdjacentHTML("beforeend", sourcesHtml(data, ["nrcan_wind", "nrcan_mines"], [
+  el.insertAdjacentHTML("beforeend", sourcesHtml(data, ["hydroquebec_stations", "cehq_dams", "nrcan_wind", "nrcan_mines"], [
     "Seuls les sites au-dessus du seuil de chaque type sont cartographiés; les totaux ne représentent donc <b>pas</b> la capacité d’une région ni du Québec.",
+    "Une centrale hydroélectrique est placée à son barrage principal (Répertoire des barrages) : le barrage peut se trouver à quelques kilomètres de la centrale. Romaine-4 (245\u00a0MW) n’y figure pas et n’est donc pas placée.",
     "La capacité (MW) n’est pas l’énergie produite : un parc solaire de 1\u00a0000\u00a0MW produit beaucoup moins en un an qu’une centrale nucléaire de même puissance.",
     "Les mines sont dimensionnées selon l’effectif ou la production; les gisements de pétrole et de gaz, selon la superficie. Ces unités ne s’additionnent pas aux MW.",
     "Un site est rattaché à la région où son exploitant le déclare; quelques sites en bordure se trouvent dans un hexagone d’une autre région.",

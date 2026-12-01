@@ -9,9 +9,10 @@
 | Source base | `pipeline/core/source.py` | `Source` and `SourceInfo`. `download()` and `download_prefix()` are the only way to get a file. |
 | Geometry | `pipeline/core/geo.py` | `Albers`, `AlbersEllipsoid`, `LambertConformal`, `Shape`, `ShapeIndex`, KML and GeoJSON helpers. |
 | GeoTIFF | `pipeline/core/geotiff.py` | Stdlib reader for NRCan land cover (`read_geotiff`, `Raster`, `UnsupportedTiff`). |
+| Excel `.xls` | `pipeline/core/xls.py` | Stdlib reader for the old binary Excel format (OLE2 container, BIFF8 records, shared strings with CONTINUE): `read_xls(path, sheet)` → rows of str / float / None; `UnsupportedXls`. Used by `cehq_dams`. |
 | Hex grid | `pipeline/core/hexgrid.py` | `HexGrid`; mirror of `web/js/hex.js`. |
 | Store | `pipeline/core/store.py` | Atomic JSON writes, `replace_file` (Windows safe), interim load/save, `write_web` (rejects NaN). |
-| Sources | `pipeline/sources/` | One module per publisher: StatCan (boundaries, population, industry, census CD), ISQ GDP, NRCan (landcover, wind, mines), MTQ (roads, rail, airports, ports), MELCCFP parks, MCC heritage, Natural Earth, ETOPO. `_wds.py` and `_resource_util.py` are helpers. |
+| Sources | `pipeline/sources/` | One module per publisher: StatCan (boundaries, population, industry, census CD), ISQ GDP, NRCan (landcover, wind, mines), MTQ (roads, rail, airports, ports), MELCCFP parks, MCC heritage, Hydro-Québec stations table, CEHQ dam repertoire, Natural Earth, ETOPO. `_wds.py` and `_resource_util.py` are helpers. |
 | Builders | `pipeline/build/` | `world`, `cities`, `states`, `counties`, `lenses`, `districts`, `infrastructure`, `wonders`, `resources`, `catalog`. Details in [builders.md](builders.md). |
 | Data gate | `pipeline/check.py` | `Report` plus checks for every `web/data` file; also runs each builder's `check(web_dir)`. |
 | Packaging | `pipeline/package.py` | Builds `quebecciv.zip` (site plus source, without `web/dev`). |

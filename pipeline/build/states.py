@@ -3,8 +3,8 @@
 * Population and growth: July 1 estimates for the economic region (= administrative region), 2021 to the latest year.
 * Gold: GDP at basic prices, current dollars (ISQ regional GDP), with the industry breakdown.
 * Food, Production, Science, Culture: employed people by industry (Census 2021), the sum over the region's MRCs.
-* Land-cover shares over the region's hexes (null until a land-cover source is wired in) and `energy` (null until the
-  resources builder is ported).
+* Land-cover shares over the region's hexes (null until a land-cover source is wired in) and `energy`: the installed MW
+  of the power sites mapped as resources (hydro stations and wind farms), summed per region.
 
 Ranks are among the 17 regions (1 = largest). The label anchor is the region's
 "pole of inaccessibility" on the hex map (the hex farthest from the border, by hex
@@ -27,7 +27,7 @@ from .cities import gdp_profile, norm_name
 from .growth import rate
 from .yields import YIELDS, economy
 
-REQUIRES = ["_world", "statcan_boundaries", "statcan_population", "isq_gdp", "statcan_industry"]
+REQUIRES = ["_world", "statcan_boundaries", "statcan_population", "isq_gdp", "statcan_industry", "resources.json"]
 PRODUCES = ["states.json"]
 
 MIN_LABEL_KM, MAX_LABEL_KM = 14.0, 110.0  # suggested font height range, map km
@@ -117,9 +117,8 @@ def label_anchor(grid: HexGrid, owner: list[int], s: int, name: str) -> dict | N
 
 
 PCT_KEYS = ["forest", "crop", "pasture", "grass", "shrub", "wetland", "developed"]
-ENERGY_NOTE = ("Only the power plants and wind/solar/battery clusters mapped as resources, each above its type's "
-               "size threshold (e.g. gas plants of 1,500 MW or more), are counted: this is not the state's total "
-               "generating capacity.")
+ENERGY_NOTE = ("Seuls les sites de production cartographiés comme ressources (centrales hydroélectriques et parcs "
+               "éoliens d'au moins 100 MW) sont comptés : ce n'est pas la capacité totale de production de la région.")
 
 
 def land_shares(world: dict, s: int) -> dict | None:
@@ -143,7 +142,7 @@ def energy_by_state() -> dict[str, dict] | None:
     path = WEB_DATA / "resources.json"
     if not path.exists():
         return None
-    res = json.loads(path.read_text())
+    res = json.loads(path.read_text(encoding="utf-8"))
     mw_types = [t["id"] for t in res["types"] if t["unit"] == "MW"]
     mw: dict[str, dict] = {}
     sites: dict[str, dict] = {}
@@ -193,6 +192,7 @@ def build() -> None:
     i_end, i_start = years.index(end), years.index(start)
 
     states = []
+    energy = energy_by_state()  # None when resources.json is not built
     for i, fips in enumerate(world["states"]):
         meta = names[fips]
         series = pop["regions"][fips]["pop"]
@@ -209,7 +209,7 @@ def build() -> None:
                 "ranks": {},
                 "label": label_anchor(grid, owner, i, meta["name"]),
                 "land": land_shares(world, i),
-                "energy": None,  # the resources builder is not ported yet
+                "energy": None if energy is None else energy.get(meta["abbr"], energy[""]),
             }
         )
     for y in YIELDS:

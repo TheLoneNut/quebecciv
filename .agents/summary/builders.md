@@ -12,7 +12,7 @@ Run order (from `python -m pipeline list`): world → cities → counties → di
 | `districts` | statcan_industry, _world, cities.json, world.json | `districts.json` | 8 districts from the 20 census sectors: location quotient vs Quebec, appearance rule, strength ranking, city-type badge, Port needs water (see the file's `rule` text) |
 | `infrastructure` | _world, mtq_*, statcan_boundaries, cities.json | `infrastructure.json` | Lines sampled every 4 km and turned into links between neighbouring hexes (never polylines); ports and airports placed by `Locator` |
 | `wonders` | _world, melccfp_parks, mcc_heritage, statcan_boundaries, cities.json | `wonders.json` | 4 rules: 15 largest national parks, 5 other park units, 14 declared heritage sites (by area), 12 hand-picked classified buildings |
-| `resources` | _world, nrcan_wind, nrcan_mines, ... | `resources.json` | Wind farms ≥ 100 MW (mean position of turbines) and critical-minerals mines (size unknown → value null) |
+| `resources` | _world, nrcan_wind, nrcan_mines, hydroquebec_stations, cehq_dams, ... | `resources.json` | Hydro stations ≥ 100 MW at their main dam, wind farms ≥ 100 MW (mean position of turbines) and critical-minerals mines (size unknown → value null) |
 | `catalog` | none (runs last) | `sources.json` | Almanach bibliography from the registry and manifests |
 
 Helpers (no `build()`): `yields.py` (the five yields, industry lines, ISQ GDP lines; Or = GDP), `growth.py` (`rate`, 25 % cap),
@@ -29,5 +29,5 @@ Helpers (no `build()`): `yields.py` (the five yields, industry lines, ISQ GDP li
 - **Districts:** employment by place of residence, 20 sectors, no pay or growth (`avg_pay`, `oty_pct` null). "Campus" includes primary and secondary schools (sector 61); "Port" is all transport and warehousing (48-49).
 - **Infrastructure:** no tonnage, no passengers; ports/airports are classified, not ranked by activity.
 - **Wonders:** parks are ranked by legal area, not visits (no open data). No university rule.
-- **Resources:** no hydroelectric stations (no open capacity per station).
+- **Resources:** hydro stations of 100 MW or more (40 sites; capacity from `hydroquebec_stations`, position = the station's main dam in `cehq_dams`, via the hand-made `HYDRO_SITES` table: station name → dam number plus a name `hint`, so a renamed or renumbered dam is reported instead of silently moving a station). Stations on one dam are one item with their MW added (Robert-Bourassa + La Grande-2-A, Manic-5 + Manic-5-PA, Eastmain-1 + Bernard-Landry, Shawinigan-2 + 3). The dam can be some km from the powerhouse. Romaine-4 (245 MW) has no registered dam: reported by the builder, not placed. Installed capacity only, no energy produced. Sites under 100 MW are not mapped (the closest are Rapides-Farmer, 98 MW, and Chute-des-Chats, 92 MW).
 - **Each builder has `check(web_dir)`** (missing output = NOTE) and tests with small synthetic data (`tests/test_<area>.py`).

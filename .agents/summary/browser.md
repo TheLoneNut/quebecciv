@@ -30,7 +30,7 @@ Rows with no data are hidden in the info panel. An advisor whose file is missing
 
 - A missing optional file is a 404 and means "no data": never an error.
 - `ports[].tons`, `airports[].enplanements`, resource mine `value` are null/absent: the commerce view lists counts and runway lengths instead of ranking by activity;
-  the energy view counts mines and shows hydro as unpublished.
+  the energy view counts mines, and lists hydro stations by installed MW (Quebec's 40 stations of 100 MW or more).
 - Wonders use only kinds `natural` and `landmark` (`WONDER_KINDS` in `render/art/sites.js`); motifs per wonder id are in `ext/layers/model.js` `WONDER_MOTIF_BY_ID` (Quebec ids: `parc-*`, `patrimoine-*`, `immeuble-*`).
 - Districts: `cityView/districts.js` hides pay when `avg_pay` is null; the city badge text comes from the file.
 - Source ids used by the advisors must exist in `sources.json` (`isq_gdp`, `statcan_*`, `nrcan_*`, ...); the Almanach shows them by title.

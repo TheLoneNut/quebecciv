@@ -1,4 +1,4 @@
-# Data sources (16)
+# Data sources (18)
 
 Every source is public and needs no API key. Titles and descriptions shown to the user are in French (`SourceInfo`).
 The Almanach lists exact files, URLs, checksums and caveats from `sources.json`.
@@ -13,6 +13,8 @@ The Almanach lists exact files, URLs, checksums and caveats from `sources.json`.
 | `nrcan_landcover` | Natural Resources Canada (OGL–Canada) | Land Cover of Canada 2020, 19 classes, 1 km, EPSG:3978 | world cover, pct, lenses |
 | `nrcan_wind` | Natural Resources Canada (OGL–Canada) | Canadian Wind Turbine Database, Quebec layer (2,005 turbines, 43 projects) | resources |
 | `nrcan_mines` | Natural Resources Canada (OGL–Canada) | Critical-minerals "mines and other primary producing sites", Quebec (10 mines) | resources |
+| `hydroquebec_stations` | Hydro-Québec (© all rights reserved; no open licence, used with attribution) | The page's table of hydroelectric stations: 62 stations, installed MW (36,810 MW), type, river, units, head, years; no coordinates | resources (hydro capacity) |
+| `cehq_dams` | Centre d'expertise hydrique du Québec (no licence stated) | Répertoire des barrages, binary `.xls`: about 8,600 rows, 6,258 dams; the 699 dams of Hydro-Québec's 91 aménagements are kept (NAD83 coordinates, height, year, reservoir); no power | resources (hydro position) |
 | `mtq_roads` / `mtq_rail` / `mtq_ports` / `mtq_airports` | Ministère des Transports et de la Mobilité durable (CC BY 4.0) | RTSS road network, rail network, port installations, airports (WFS GeoJSON) | infrastructure |
 | `melccfp_parks` | Environment ministry (CC BY 4.0) | Protected-areas registry: Quebec national parks and reserves, marine park, federal parks (ArcGIS REST, generalised 0.005°) | wonders |
 | `mcc_heritage` | Culture ministry (CC BY 4.0) | Répertoire du patrimoine culturel: declared heritage sites (polygons + points), classified buildings | wonders |
@@ -42,11 +44,15 @@ The Almanach lists exact files, URLs, checksums and caveats from `sources.json`.
   layers `bgr_v_sous_route_res_sup_act` (roads, 40 MB), `reseau_chfer_qc` (rail, 15 MB), `port_installation`, `aeroport`. No traffic, tonnage or passenger data exists in open data.
 - **Protected areas:** ArcGIS REST `https://geo.environnement.gouv.qc.ca/donnees/rest/services/Biodiversite/Aires_protegees/MapServer`, layers 4 (national parks of Quebec), 3 (marine park), 18 (federal parks); `HA_LEGAL` is hectares.
 - **Heritage:** Données Québec CKAN resources (`sites_declares_pg/pt.geojson`, `immeubles_classes_pt.geojson`).
+- **Hydro-Québec stations:** one HTML page, `https://www.hydroquebec.com/generation/generating-stations.html` (English; the table has "Watersheds" in its header, which is how the parser finds it). Footnote marks are `<sup>`; head can be `88,54` (decimal comma) or `8.7 to 16.1` (the largest is kept); capacity is `1,864`. A page with fewer than 40 stations is an error.
+  The "Open data" station list on Données Québec was **not** used (no MW, CC BY-NC).
+- **Dam repertoire:** `https://www.cehq.gouv.qc.ca/depot/Barrages/bd/repertoire_des_barrages.xls` (5 MB; the dam page is `.../barrages/default.asp`, because `.../barrages/` over https answers 500). A real BIFF8 `.xls`, read by `pipeline/core/xls.py`.
+  One row per dam **and use** (2,373 repeated rows): de-duplicate on `Numéro du barrage`. Hydro-Québec dams are those whose `Aménagement` starts "Aménagement Hydro-Québec", or owned by Hydro-Québec or the Manicouagan partnership (McCormick). The coordinates are the dam's, not the powerhouse's. The publisher warns the download is refreshed irregularly and not systematically validated.
 - **Données Québec CKAN API:** `https://www.donneesquebec.ca/recherche/api/3/action/package_search?q=...` and `package_show?id=...` work for discovery.
 
 ## Looked at and not used
 
-- Hydro-Québec open data (station list has no capacity; licence CC BY-NC, non-commercial).
+- Hydro-Québec's open-data portal list of stations (no capacity; licence CC BY-NC, non-commercial). Its web page table is used instead (see above).
 - Wikidata (about four stations in the Quebec window; the SPARQL transitive query times out).
 - MERN mines API (mines without coordinates) and the SIGEOM file server (was in maintenance).
 - Montréal and Québec city portals (sub-city detail only; nothing nation-wide).

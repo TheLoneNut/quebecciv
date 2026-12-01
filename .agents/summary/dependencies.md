@@ -42,6 +42,8 @@ graph LR
 | `melccfp_parks` | MELCCFP | wonders |
 | `mcc_heritage` | Ministère de la Culture et des Communications | wonders |
 | `natural_earth`, `etopo` | Natural Earth, NOAA | water, relief |
+| `hydroquebec_stations` | Hydro-Québec (© all rights reserved, used with attribution) | Resources: hydro capacity |
+| `cehq_dams` | Centre d'expertise hydrique du Québec (no licence stated) | Resources: hydro position |
 
 Full URLs, licences and fetch traps: [data_sources.md](data_sources.md).
 
@@ -49,7 +51,7 @@ Full URLs, licences and fetch traps: [data_sources.md](data_sources.md).
 
 - Keep Karpathy's MIT copyright in `LICENSE`.
 - CC BY and StatCan Open Licence sources are credited through the Almanach (`sources.json`).
-- CC BY-NC data is not used (for example the Hydro-Québec station list).
+- CC BY-NC data is not used (the Hydro-Québec open-data station list is CC BY-NC, so the station table on Hydro-Québec's web page is used instead; that page has no open licence and is used with attribution, a decision of the project owner).
 
 ## Build order
 

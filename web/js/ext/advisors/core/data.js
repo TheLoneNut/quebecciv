@@ -187,7 +187,7 @@ export function buildData(app) {
     },
   }));
   const landFields = LAND_KEYS.map((k) => F(`land_${k}`, LAND_LABEL[k], "pct", { unit: "part du territoire", source: "nrcan_landcover", group: "Territoire", description: `Part du territoire en ${LAND_LABEL[k].toLowerCase()} (moyenne sur les hexagones du territoire).`, lens: k === "forest" ? "forest" : k === "developed" ? "developed" : null }));
-  const energyField = F("energy_mw", "Puissance cartographiée", "mw", { unit: "MW des sites cartographiés", source: "nrcan_wind", group: "Énergie", description: "Capacité des sites de production cartographiés comme ressources (chaque type au-dessus de son seuil de taille) : pas la capacité de production totale." }); // TODO(quebecciv): no Quebec data yet
+  const energyField = F("energy_mw", "Puissance cartographiée", "mw", { unit: "MW des sites cartographiés", source: "nrcan_wind", group: "Énergie", description: "Capacité des sites de production cartographiés comme ressources (centrales hydroélectriques et parcs éoliens, chaque type au-dessus de son seuil de taille) : pas la capacité de production totale." });
   const states_ = makeLevel({
     id: "states", label: "Régions", noun: "région",
     rows: stateRows,
