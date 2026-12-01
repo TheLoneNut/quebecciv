@@ -16,11 +16,12 @@ from ..core.hexgrid import HexGrid
 from ..core.paths import WEB_DATA
 from ..core.store import load_interim, load_interim_payload, write_web
 from .cities import largest_ring, nearest_land, ring_centroid
-from .lenses import COUNTY_LENSES
+from .coverage import CoverageMap, hex_counts
+from .lenses import COUNTY_LENSES, FAITH_TRADITIONS, faith_dominant, faith_share
 from .growth import rate
 
 REQUIRES = ["_world", "statcan_boundaries", "statcan_population", "statcan_industry", "statcan_census_cd", "mamh_profil_financier",
-            "cities.json"]
+            "msp_couverture_cellulaire", "cities.json"]
 PRODUCES = ["counties.json"]
 
 START_YEAR = 2021  # growth = population(latest) / population(2021) - 1
@@ -86,6 +87,16 @@ def fields() -> list[dict]:
                       "d'évaluation foncière (Profil financier des municipalités, données de 2025). C'est une moyenne foncière, "
                       "qui accuse un retard sur le marché, non une valeur médiane. Pour une MRC sans valeur propre (ville-MRC), "
                       "moyenne de ses municipalités pondérée par la population."))
+    out.append(_field("faith", "Foi", "float", "résidents sur 100", "neutral", "statcan_census_cd",
+                      "Résidents sur 100 qui déclarent une religion (100 moins ceux qui n'en déclarent aucune), Recensement de 2021, "
+                      "tableau 98-10-0354. Déclarer une religion n'est pas la pratiquer. Nulle si une cellule n'est pas publiée."))
+    out.append(_field("faith_tradition", "Tradition dominante", "text", None, "neutral", "statcan_census_cd",
+                      "Identifiant de la tradition religieuse la plus souvent déclarée dans la MRC (catholic, protestant, orthodox, "
+                      "muslim, jewish, other, none); un nom dans la lentille « Tradition dominante ». Peut n'être qu'une pluralité."))
+    out.append(_field("cellular", "Couverture cellulaire", "pct", "du territoire municipalisé", "good", "msp_couverture_cellulaire",
+                      "Part du territoire municipalisé de la MRC où un appareil cellulaire peut être utilisé (couches de la "
+                      "desserte 9-1-1 du ministère de la Sécurité publique, mesurée en superficie sur des points échantillonnés dans la MRC). "
+                      "Nulle si aucun point échantillonné de la MRC n'est en territoire municipalisé."))
     for key, (_, label, desc) in LAND.items():
         out.append(_field(key, label, "pct", "part de la terre", "neutral", "nrcan_landcover", desc + LAND_NOTE))
     out.append(_field("cbsa", "Ville (RMR ou AR)", "text", None, "neutral", "statcan_boundaries",
@@ -136,6 +147,14 @@ def build() -> None:
                             land_n[k, key] += 1
                             land_sum[k][key] += pct[pk][cell]
 
+    # Cellular coverage per MRC: covered ÷ known sample points over the MRC's hexes.
+    cov_c, cov_k = hex_counts(world, CoverageMap(load_interim("msp_couverture_cellulaire")))
+    cover_sum, known_sum = Counter(), Counter()
+    for cell, k in enumerate(world["county"]):
+        if k >= 0 and owner[cell] >= 0:
+            cover_sum[k] += cov_c[cell]
+            known_sum[k] += cov_k[cell]
+
     fs = fields()
     columns = [f["key"] for f in fs]
     rows, no_pop, no_cell = [], [], []
@@ -164,6 +183,9 @@ def build() -> None:
             "unemployment": round(c["unemployed"] / labour, 4) if labour else None,
             **{key: _round(COUNTY_LENSES[key][0](profile.get(geoid, {}))) for key in CENSUS},
             "home_value": (housing.get(geoid) or {}).get("home_value"),
+            "faith": faith_share(profile.get(geoid, {})),
+            "faith_tradition": (lambda d: None if d is None else FAITH_TRADITIONS[d][0])(faith_dominant(profile.get(geoid, {}))),
+            "cellular": round(cover_sum[k] / known_sum[k], 4) if known_sum[k] else None,
             **{key: (round(land_sum[k][key] / land_n[k, key] / 100, 4) if land_n[k, key] else None) for key in LAND},
             "cbsa": cells_of[k].most_common(1)[0][0] if k in cells_of else None,
             "cell": cell if cell >= 0 else None,

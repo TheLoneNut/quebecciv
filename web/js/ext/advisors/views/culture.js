@@ -138,7 +138,7 @@ export async function mount(ctx) {
     let order = "most";
     const sRow = mk("div", "adv-row");
     fBody.appendChild(sRow);
-    sRow.insertAdjacentHTML("beforeend", `<span class="adv-note" style="margin:0">Régions selon les adhérents pour 100 résidents ≈</span>`);
+    sRow.insertAdjacentHTML("beforeend", `<span class="adv-note" style="margin:0">Régions selon les résidents sur 100 qui déclarent une religion ≈</span>`);
     segmented(sRow, { label: "Ordre", value: order, options: [{ value: "most", label: "Plus" }, { value: "fewest", label: "Moins" }], onChange: (v) => { order = v; drawFaith(); } });
     const sHost = mk("div");
     fBody.appendChild(sHost);
@@ -147,14 +147,14 @@ export async function mount(ctx) {
       sHost.innerHTML = "";
       const list = stLevel.rows.filter((r) => fin(r.v.faith)).sort((a, b) => (order === "most" ? b.v.faith - a.v.faith : a.v.faith - b.v.faith)).slice(0, 10);
       faithStates = barList(sHost, {
-        rank: true, compact: true, max: 100, ariaLabel: "Régions selon les adhérents pour 100 résidents",
+        rank: true, compact: true, max: 100, ariaLabel: "Régions selon les résidents sur 100 qui déclarent une religion",
         rows: list.map((r) => ({ key: r.key, label: r.name, value: Math.min(100, r.v.faith), text: fixed(r.v.faith, 0), color: fColor(r.v.faith) })),
         onHover: (x) => link.hover(x ? rowsHighlight(stLevel, [stLevel.byKey.get(x.key)], { dim: true }) : null),
         onClick: (x) => { picker.set("faith"); stLevel.focus(stLevel.byKey.get(x.key)); },
       });
     }
     drawFaith();
-    fBody.insertAdjacentHTML("beforeend", `<p class="adv-note">Les chiffres par région sont des moyennes pondérées par la population des taux des MRC (≈). Les adhérents sont comptés là où les communautés se réunissent, si bien qu'une MRC peut dépasser 100.</p>`);
+    fBody.insertAdjacentHTML("beforeend", `<p class="adv-note">Les chiffres par région sont des moyennes pondérées par la population des taux des MRC (≈). Déclarer une religion n’est pas la pratiquer.</p>`);
   }
 
   // --- amenities ------------------------------------------------------------------------------------------------
@@ -193,7 +193,7 @@ export async function mount(ctx) {
   el.appendChild(srcEl);
   const drawSources = (dis) => {
     srcEl.innerHTML = sourcesHtml(data, [...(won?.sources || []), ...(dis?.sources || [])], [
-      `Foi : ${esc(lensFaith?.note || "compte les adhérents des communautés là où ils pratiquent, non les croyances des résidents.")}`,
+      `Foi : ${esc(lensFaith?.note || "la religion déclarée au Recensement de 2021, non la pratique.")}`,
       `Aménités : ${esc(lensAmen?.note || "estimations modélisées, non un sondage sur le bonheur.")}`,
       "Un événement de sécurité civile est un dossier consigné par le ministère de la Sécurité publique, non une mesure des dommages; les événements en cours ne sont pas publiés.",
       "Les sinistres coûteux touchent souvent plusieurs régions : le coût d'une région est celui des événements qui la recoupent, et les chiffres par région ne doivent pas être additionnés. Les coûts sont ceux de l'année de l'événement, non ajustés, et seuls les événements dont le coût est publié sont comptés.",

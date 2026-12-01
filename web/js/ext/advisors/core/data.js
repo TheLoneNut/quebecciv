@@ -10,14 +10,14 @@ import { frameBox } from "./frame.js";
 import { EARN_MIX } from "../../../earnings.js";
 
 const COUNTY_LENS = {
-  density: "density", income: "income", home_value: "home", poverty: "poverty", median_age: "age", foreign_born: "foreign_born",
-  bachelors: "bachelors", broadband: "broadband", commute: "commute", homeownership: "homeownership", uninsured: "uninsured",
+  density: "density", income: "income", home_value: "home", lowincome: "lowincome", median_age: "age", immigrants: "immigrants",
+  bachelors: "bachelors", cellular: "cellular", commute: "commute", homeownership: "homeownership", uninsured: "uninsured",
   forest: "forest", developed: "developed",
   // county lenses that have no Quebec data yet (faith, amenities, disasters, veterans), kept from the original design
   faith: "faith", faith_tradition: "faith_tradition", amenities: "amenities", disasters: "disasters", veterans_pct: "veterans",
 };
 // County measures we can roll up to states and metros as population-weighted means.
-const ROLLUP = ["density", "poverty", "median_age", "foreign_born", "bachelors", "broadband", "commute", "homeownership", "uninsured", "faith", "amenities"];
+const ROLLUP = ["density", "lowincome", "median_age", "immigrants", "bachelors", "broadband", "commute", "homeownership", "uninsured", "faith", "amenities"];
 // Rolled-up means that only approximate the area's true value (a median, a mean of rates or of an index).
 const APPROX = new Set(["median_age", "commute", "faith", "amenities"]);
 // County counts summed to states and metros, with their share recomputed from the implied denominators
@@ -300,9 +300,10 @@ export function shortCounty(name) {
 }
 
 function groupOf(k) {
-  if (["population", "density", "median_age", "foreign_born", "growth"].includes(k)) return "Population";
-  if (["income", "home_value", "poverty", "homeownership", "uninsured"].includes(k)) return "Prospérité";
-  if (["bachelors", "broadband"].includes(k)) return "Savoir";
+  if (["population", "density", "median_age", "immigrants", "growth"].includes(k)) return "Population";
+  if (["income", "home_value", "lowincome", "homeownership", "uninsured"].includes(k)) return "Prospérité";
+  if (["bachelors"].includes(k)) return "Savoir";
+  if (["cellular"].includes(k)) return "Vie quotidienne";
   if (["commute"].includes(k)) return "Vie quotidienne";
   if (["forest", "crop", "pasture", "developed", "land_km2"].includes(k)) return "Territoire";
   if (["name", "state", "metro"].includes(k)) return "Nom";
@@ -314,6 +315,8 @@ function groupOf(k) {
 }
 
 function makeLevel(def) {
+  // A column no row has a value for (the Quebec sources do not carry it) is not offered.
+  def.fields = def.fields.filter((f) => f.format === "text" || def.rows.some((r) => r.v[f.key] != null));
   const fieldByKey = new Map(def.fields.map((f) => [f.key, f]));
   const byKey = new Map(def.rows.map((r) => [r.key, r]));
   return {

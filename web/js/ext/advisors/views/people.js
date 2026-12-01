@@ -31,7 +31,7 @@ export function mount(ctx) {
     value: "growth",
     options: [
       { value: "growth", label: "Croissance", lens: () => growthLens(data, gLevel) },
-      ...(counties ? [lensOpt("density", "Densité", "density"), lensOpt("age", "Âge", "age"), lensOpt("foreign_born", "Nés à l’étranger", "foreign_born")] : []),
+      ...(counties ? [lensOpt("density", "Densité", "density"), lensOpt("age", "Âge", "age"), lensOpt("immigrants", "Immigrants", "immigrants")] : []),
       { value: "terrain", label: "Relief", lens: () => null },
     ],
   });
@@ -112,20 +112,20 @@ export function mount(ctx) {
   drawHist();
 
   // --- age and foreign-born -------------------------------------------------------------------------------------
-  const aBody = section(el, { title: "Âge et immigration", note: "Chaque point est une MRC : âge médian à l’horizontale, part des personnes nées à l’étranger à la verticale, taille = population, couleur = densité. Tracez un rectangle pour sélectionner des MRC; elles s’allument sur la carte. Survolez la carte pour retrouver une MRC ici." });
+  const aBody = section(el, { title: "Âge et immigration", note: "Chaque point est une MRC : âge médian à l’horizontale, part des immigrants dans la population à la verticale, taille = population, couleur = densité. Tracez un rectangle pour sélectionner des MRC; elles s’allument sur la carte. Survolez la carte pour retrouver une MRC ici." });
   const aCtl = document.createElement("div");
   aCtl.className = "adv-row";
   aBody.appendChild(aCtl);
-  aCtl.innerHTML = `<span class="adv-note">Colorer la carte selon</span><button type="button" class="adv-mini" data-map="age">l’âge médian</button><button type="button" class="adv-mini" data-map="foreign_born">les nés à l’étranger</button>`;
+  aCtl.innerHTML = `<span class="adv-note">Colorer la carte selon</span><button type="button" class="adv-mini" data-map="age">l’âge médian</button><button type="button" class="adv-mini" data-map="immigrants">les immigrants</button>`;
   aCtl.addEventListener("click", (e) => { const v = e.target.closest("[data-map]")?.dataset.map; if (v) picker.set(v); });
   const dDom = robustDomain(counties.rows.map((r) => r.v.density), 0.02, true) || [1, 2000];
   const dColor = colorScale({ type: "seq", domain: dDom, log: true, ramp: RAMPS.heat });
   const big = topBy(counties.rows, (r) => r.v.population, { n: 6 }).map((x) => x.r.key);
   const scatter = createScatter(aBody, {
     height: 310,
-    points: counties.rows.map((r) => ({ key: r.key, x: r.v.median_age, y: r.v.foreign_born, s: r.v.population, c: r.v.density, label: r.name, sub: r.sub, row: r })),
+    points: counties.rows.map((r) => ({ key: r.key, x: r.v.median_age, y: r.v.immigrants, s: r.v.population, c: r.v.density, label: r.name, sub: r.sub, row: r })),
     x: { label: "Âge médian", fmt: (v) => String(+v.toFixed(0)) },
-    y: { label: "Nés à l’étranger", fmt: (v) => fmtShort("pct", v) },
+    y: { label: "Immigrants", fmt: (v) => fmtShort("pct", v) },
     size: { label: "Population", fmt: count3, max: 14, min: 1.4 },
     color: (c) => dColor(c), colorLabel: "Densité", colorFmt: (v) => `${fmtValue("float", v)}\u00a0hab./km²`,
     labels: big,

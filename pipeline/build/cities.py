@@ -15,7 +15,9 @@ Quebec land cell when it is water or foreign, and nudged up to 2 rings away when
   98-10-0061, the Quebec part for the three cities that straddle a border); `home_value` is the average standardized
   assessment of a single-dwelling residence (MAMH financial profile), the mean of the MRC the city's footprint touches,
   each weighted by its population inside the footprint: an estimate, and an assessed average, not a market median.
-* Ranks and peers: see add_ranks. Fields Quebec's sources do not carry (rents, rent burden) are `null`.
+  `median_rent` is the median monthly shelter cost of renter households (table 98-10-0253; null for the three cities that
+  straddle a border, which the table only has whole) and `rent_burden` is that rent × 12 ÷ `median_income`.
+* Ranks and peers: see add_ranks. Fields Quebec's sources do not carry are `null`.
 
 "Ottawa–Gatineau", "Campbellton" and "Hawkesbury" are only their Quebec parts: every figure here is for that part.
 """
@@ -245,6 +247,11 @@ def cma_footprints(grid: HexGrid, owner: list[int], proj: MapProjection, cmas: l
     return out
 
 
+def rent_burden(rent: int | None, income: int | None) -> float | None:
+    """Median monthly rent × 12 ÷ median household income: a ratio of two medians, not the share of renters in difficulty."""
+    return round(rent * 12 / income, 4) if rent and income else None
+
+
 def footprint_mean(fp: Counter, geoids: list[str], cells_in: Counter, pop: dict, values: dict) -> int | None:
     """Mean of the MRC values over a city's footprint, each MRC weighted by its population inside the footprint
     (its population × the share of its hexes the footprint holds); None when no touched MRC has a value."""
@@ -362,7 +369,10 @@ def build() -> None:
         order = sorted(count, key=lambda o: (o != first, -count[o]))
         c["states"] = [region_abbr_by_index[o] for o in order if o >= 0]
         c["counties"] = sorted({county_geoid[world["county"][k]] for k in c["footprint"] if world["county"][k] >= 0})
-        c["median_income"] = (incomes.get(c["id"][-3:]) or {}).get("income", {}).get("median")
+        area = incomes.get(c["id"][-3:]) or {}
+        c["median_income"] = area.get("income", {}).get("median")
+        c["median_rent"] = area.get("rent", {}).get("median")
+        c["rent_burden"] = rent_burden(c["median_rent"], c["median_income"])
         c["home_value"] = footprint_mean(Counter(world["county"][k] for k in c["footprint"] if world["county"][k] >= 0),
                                          county_geoid, cells_in, mrc_pop, mrc_home)
         del c["_uid"]
@@ -392,6 +402,8 @@ def build() -> None:
     nation["growth"] = rate(pop["quebec"][i_end], pop["quebec"][i_start])
     nation["growth_years"] = [start, end]
     nation["median_income"] = incomes[PROVINCE_KEY]["income"]["median"]
+    nation["median_rent"] = incomes[PROVINCE_KEY]["rent"]["median"]
+    nation["rent_burden"] = rent_burden(nation["median_rent"], nation["median_income"])
     nation["home_value"] = housing["province"]
     nation["earnings"] = earnings(cra["province"], cra["year"])
     no_earnings = [c["name"] for c in cities if c["earnings"] is None]

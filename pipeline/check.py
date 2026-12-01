@@ -907,6 +907,9 @@ def quality_lens_nulls(r: Report, ctx: dict, lenses: dict) -> None:
         if not isinstance(vals, list) or len(vals) != ctx["n"] or not us:
             continue
         share = sum(1 for i in us if vals[i] is None) / len(us)
+        if lens.get("sparse") and share > LENS_NULL_WARN:  # a lens that says up front that many hexes have no data
+            r.note(f"lens {lens.get('id')}: {share:.1%} of {len(us)} land cells are null (declared sparse)")
+            continue
         (r.warn if share > LENS_NULL_WARN else r.ok)(f"lens {lens.get('id')}: {share:.1%} of {len(us)} land cells are null (warn above {LENS_NULL_WARN:.0%})")
 
 

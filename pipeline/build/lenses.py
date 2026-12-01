@@ -17,8 +17,9 @@ from ..core.geo import MapProjection
 from ..core.hexgrid import HexGrid
 from ..core.store import load_interim, load_interim_payload, write_web
 from .cities import largest_ring, nearest_land, ring_centroid
+from .coverage import CoverageMap, hex_counts
 
-REQUIRES = ["_world", "statcan_boundaries", "statcan_population", "statcan_census_cd", "mamh_profil_financier"]
+REQUIRES = ["_world", "statcan_boundaries", "statcan_population", "statcan_census_cd", "mamh_profil_financier", "msp_couverture_cellulaire"]
 PRODUCES = ["lenses.json"]
 
 SOURCE = "statcan_census_cd"
@@ -231,6 +232,58 @@ HOME_LENS = {
     "accuse un retard sur le marché (les rôles sont révisés tous les trois ans), et non une valeur médiane.",
 }
 
+# Faith lenses (Census 2021 religion, table 98-10-0354). `faith` = residents who report a religion, per 100 residents; the
+# tradition lens colours each hex by the most reported tradition of its dominant MRC. Declaring a religion is not practising it.
+FAITH_TRADITIONS = [  # (id, name, colour, [religion measures it adds up], measures it subtracts)
+    ("catholic", "Catholique", "#c9a45c", ["catholic"], []),
+    ("protestant", "Protestante et autres chrétiennes", "#5f9ac4", ["christian"], ["catholic", "orthodox"]),
+    ("orthodox", "Chrétienne orthodoxe", "#9a7bc9", ["orthodox"], []),
+    ("muslim", "Musulmane", "#4fa088", ["muslim"], []),
+    ("jewish", "Juive", "#d0708a", ["jewish"], []),
+    ("other", "Autres religions et spiritualités", "#e0884a", ["buddhist", "hindu", "sikh", "traditional", "other"], []),
+    ("none", "Sans religion", "#7a8696", ["none"], []),
+]
+FAITH_NOTE = ("Le Recensement demande la religion que la personne déclare, non sa pratique : déclarer une religion n'est pas "
+              "la pratiquer, et les réponses sont celles de 2021.")
+
+
+def faith_counts(rec: dict) -> dict[str, float] | None:
+    """{tradition id: residents} for one MRC's census record. The census withholds the small groups of a small MRC: a withheld
+    cell counts as 0 here (it is too small to be the dominant tradition); None when the total, Catholics or no-religion cells
+    are themselves missing."""
+    if any(rec.get(f"religion.{m}") is None for m in ("total", "catholic", "none")):
+        return None
+    get = lambda m: rec.get(f"religion.{m}") or 0  # noqa: E731
+    return {tid: sum(get(m) for m in plus) - sum(get(m) for m in minus) for tid, _, _, plus, minus in FAITH_TRADITIONS}
+
+
+def faith_share(rec: dict) -> float | None:
+    """Residents per 100 who report a religion (100 - those with none), or None."""
+    total, none = rec.get("religion.total"), rec.get("religion.none")
+    return None if not total or none is None else round(100 * (1 - none / total), 1)
+
+
+def faith_dominant(rec: dict) -> int | None:
+    """Index in FAITH_TRADITIONS of the most reported tradition, or None."""
+    counts = faith_counts(rec)
+    if not counts:
+        return None
+    best = max(range(len(FAITH_TRADITIONS)), key=lambda k: counts[FAITH_TRADITIONS[k][0]])
+    return best
+
+
+# Cellular coverage: the share of a hex's municipal territory where a cellular device can be used (9-1-1 layers of the MSP).
+CELLULAR_LENS = {
+    "group": "life", "name": "Couverture cellulaire", "icon": "l-broadband", "emoji": "📶",
+    "unit": "part du territoire municipalisé couverte par un réseau cellulaire", "format": "pct", "scale": "linear",
+    "higher_is": "good", "sparse": True,
+    "ramp": ["#1a0d2e", "#3d2466", "#2f5fa0", "#3fa0b0", "#8fd6a0", "#f2f7b0"],
+    "description": "Part du territoire des municipalités où un appareil cellulaire peut être utilisé, d'après les couches de la "
+    "desserte 9-1-1 du ministère de la Sécurité publique (couverture déclarée par les fournisseurs, tous réseaux confondus; "
+    "mesurée en superficie, non en population). Les territoires non organisés et l'eau n'y figurent pas : leurs hexagones "
+    "restent sans données, jamais à zéro.",
+}
+
 # Land lenses from the world builder's per-hex land-cover shares (NRCan), 0..100 → 0..1.
 LAND_LENSES = {
     "forest": (
@@ -369,6 +422,28 @@ def build() -> None:
     home = spread(weights, [(housing.get(c["geoid"]) or {}).get("home_value") if c else None for c in county], 0)
     lenses.append({"id": "home", **HOME_LENS, "source": "mamh_profil_financier", "values": [None if v is None else round(v) for v in home]})
 
+    # Faith: the share by hex like the census lenses, and the dominant tradition of the hex's biggest MRC part.
+    faith = spread(weights, [faith_share(census.get(c["geoid"], {})) if c else None for c in county], 1)
+    lenses.append({"id": "faith", "group": "faith", "name": "Foi", "icon": "l-faith", "emoji": "⛪",
+                   "unit": "résidents sur 100 qui déclarent une religion", "format": "float", "scale": "linear", "higher_is": "neutral",
+                   "ramp": ["#0d1a1f", "#2a3d52", "#4a6b8f", "#8a9ab8", "#d4b878", "#f7e6b0"], "source": SOURCE,
+                   "note": FAITH_NOTE, "description": "Part des habitants qui déclarent une religion (100 moins ceux qui n'en déclarent aucune ou ont une "
+                   "perspective laïque) (Recensement de 2021, tableau 98-10-0354)." + ROUNDING, "values": faith})
+    dominant = []
+    for parts in weights:
+        best = max(((p, k) for k, p in parts if county[k] and faith_dominant(census.get(county[k]["geoid"], {})) is not None), default=None)
+        dominant.append(None if best is None else faith_dominant(census.get(county[best[1]]["geoid"], {})))
+    lenses.append({"id": "faith_tradition", "group": "faith", "name": "Tradition dominante", "icon": "l-faith-tradition", "emoji": "🕊️",
+                   "unit": "tradition la plus déclarée", "format": "category", "scale": "linear", "higher_is": "neutral",
+                   "ramp": [t[2] for t in FAITH_TRADITIONS], "source": SOURCE, "note": FAITH_NOTE,
+                   "categories": [{"id": t[0], "name": t[1], "color": t[2]} for t in FAITH_TRADITIONS],
+                   "description": "Tradition religieuse la plus souvent déclarée dans la MRC qui pèse le plus sur l'hexagone (Recensement de 2021, "
+                   "tableau 98-10-0354). La plus importante peut n'être qu'une pluralité.", "values": dominant})
+
+    covered, known = hex_counts(world, CoverageMap(load_interim("msp_couverture_cellulaire")))
+    lenses.append({"id": "cellular", **CELLULAR_LENS, "source": "msp_couverture_cellulaire",
+                   "values": [round(c / k, 3) if k else None for c, k in zip(covered, known)]})
+
     pct = world.get("pct")
     if pct:
         cover = world.get("cover") or [1] * grid.size  # cover 0 = no land-cover samples: no data, not 0%
@@ -387,6 +462,9 @@ def build() -> None:
         print("    _world has no land-cover shares (pct) yet: land lenses skipped")
 
     for lens in lenses:
+        if lens["format"] == "category":  # values are indices into the categories: the domain is their range
+            lens["domain"] = [0, len(lens["categories"]) - 1]
+            continue
         lens["domain"] = percentile_domain(lens["values"], lens["scale"] == "log")
         lens["description"] += DOMAIN_NOTE
 
@@ -405,7 +483,7 @@ def check(web_dir) -> list[tuple[str, str]]:
     doc = json.loads(path.read_text(encoding="utf-8"))
     by_id = {l.get("id"): l for l in doc.get("lenses", []) if isinstance(l, dict)}
     out = []
-    expect = ["density", *COUNTY_LENSES, "home", *LAND_LENSES]
+    expect = ["density", *COUNTY_LENSES, "home", "faith", "faith_tradition", "cellular", *LAND_LENSES]
     land = max((sum(1 for v in l.get("values", []) if v is not None) for l in by_id.values()), default=0)
     for lid in expect:
         lens = by_id.get(lid)
@@ -419,6 +497,6 @@ def check(web_dir) -> list[tuple[str, str]]:
         if lens.get("format") == "pct" and (nums[0] < 0 or nums[-1] > 1):
             out.append(("FAIL", f"lentille {lid}: part hors de 0..1 ({nums[0]}…{nums[-1]})"))
             continue
-        status = "PASS" if len(nums) >= 0.9 * land else "WARN"
+        status = "PASS" if lens.get("sparse") or len(nums) >= 0.9 * land else "WARN"
         out.append((status, f"lentille {lid}: {len(nums)} hexagones, médiane {nums[len(nums) // 2]}, de {nums[0]} à {nums[-1]}"))
     return out

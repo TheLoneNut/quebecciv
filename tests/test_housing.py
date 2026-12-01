@@ -68,7 +68,10 @@ class BuiltDataTest(unittest.TestCase):
         for city in json.loads((self.web / "cities.json").read_text(encoding="utf-8")):
             self.assertGreater(city["home_value"], 0)
             self.assertGreater(city["median_income"], 0)
-            self.assertIsNone(city["median_rent"])
+            if city["median_rent"] is not None:
+                self.assertEqual(city["rent_burden"], round(city["median_rent"] * 12 / city["median_income"], 4))
+        rents = [c["median_rent"] for c in json.loads((self.web / "cities.json").read_text(encoding="utf-8"))]
+        self.assertGreaterEqual(sum(r is not None for r in rents), 25)  # the three cities that straddle a border have none
 
 
 if __name__ == "__main__":

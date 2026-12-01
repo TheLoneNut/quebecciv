@@ -12,7 +12,7 @@ import { rowsHighlight, extendData } from "../core/data.js";
 const DEFAULT_COLS = {
   states: ["population", "growth", "gdp_pc", "median_income", "unemployment"],
   metros: ["states", "population", "growth", "gdp_pc", "median_income"],
-  counties: ["state", "population", "density", "income", "poverty"],
+  counties: ["state", "population", "density", "income", "lowincome"],
 };
 const DEFAULT_XY = {
   states: { x: "median_income", y: "growth", s: "population", c: "unemployment" },
@@ -23,7 +23,7 @@ const DEFAULT_XY = {
 const SHORT = {
   population: "Popu&shy;lation", gdp_pc: "PIB par personne", median_income: "Revenu", median_rent: "Loyer", unemployment: "Chô&shy;mage",
   affordability: "Maison ÷ revenu", rent_burden: "Loyer ÷ revenu", homeownership: "Proprié&shy;taires", land_km2: "Superficie",
-  energy_mw: "Puissance cartographiée", foreign_born: "Nés à l'étranger", median_age: "Âge médian", uninsured: "Non assurés", broadband: "Large bande",
+  energy_mw: "Puissance cartographiée", immigrants: "Immigrants", lowincome: "Faible revenu", foreign_born: "Nés à l'étranger", median_age: "Âge médian", uninsured: "Non assurés", broadband: "Large bande",
   // county lenses, military, industry districts, citizens
   faith_tradition: "Tradition dominante", amenities: "Amé&shy;nités", mhlth: "Détresse psych.", loneliness: "Soli&shy;tude", disasters: "Sinis&shy;tres",
   veterans_pct: "Part de vétérans", armed_forces: "Forces armées", armed_forces_pct: "Part des forces armées", mil_active: "Force régulière",

@@ -131,28 +131,28 @@ export function mount(ctx) {
     const pCtl = document.createElement("div");
     pCtl.className = "adv-row";
     pBody.appendChild(pCtl);
-    const lb = lensButton(app, "poverty", "Lentille de la pauvreté");
+    const lb = lensButton(app, "lowincome", "Lentille du faible revenu");
     if (lb) pCtl.appendChild(lb);
     const pHost = document.createElement("div");
     pBody.appendChild(pHost);
     const usPov = (() => {
       let a = 0, w = 0;
-      for (const r of counties.rows) if (fin(r.v.poverty) && fin(r.v.population)) { a += r.v.poverty * r.v.population; w += r.v.population; }
+      for (const r of counties.rows) if (fin(r.v.lowincome) && fin(r.v.population)) { a += r.v.lowincome * r.v.population; w += r.v.population; }
       return w ? a / w : null;
     })();
     povHist = histogram(pHost, {
-      values: counties.rows.map((r) => ({ key: r.key, v: r.v.poverty, w: r.v.population })), bins: 30, domain: [0, 0.45], height: 120,
+      values: counties.rows.map((r) => ({ key: r.key, v: r.v.lowincome, w: r.v.population })), bins: 30, domain: [0, 0.45], height: 120,
       fmt: (v) => fmtShort("pct", v), unitLabel: "MRC", label: "Histogramme des taux de pauvreté des MRC",
       colorOf: (_, t) => colorScale({ type: "seq", domain: [0, 1], ramp: RAMPS.heat })(t),
       markers: fin(usPov) ? [{ v: usPov, label: `Québec ${pct(usPov)}` }] : [],
       onHover: (bin) => link.hover(bin ? rowsHighlight(counties, bin.keys.map((k) => counties.byKey.get(k)), { dim: true }) : null),
     });
     const povTable = createTable(pBody, {
-      caption: "Taux de pauvreté des MRC", rank: true, maxHeight: 240, rows: counties.rows.filter((r) => fin(r.v.poverty)), search: "Rechercher une MRC",
+      caption: "Taux de pauvreté des MRC", rank: true, maxHeight: 240, rows: counties.rows.filter((r) => fin(r.v.lowincome)), search: "Rechercher une MRC",
       columns: [
         { key: "name", label: "MRC", align: "l", value: (r) => r.name, html: (r) => `${esc(r.name)} <span class="sub">${esc(r.sub)}</span>` },
         { key: "population", label: "Population", value: (r) => r.v.population, text: (r) => count3(r.v.population) },
-        { key: "poverty", label: "Pauvreté", value: (r) => r.v.poverty, text: (r) => pct(r.v.poverty), bar: { max: 0.5, color: "rgba(232,119,74,.4)" } },
+        { key: "poverty", label: "Pauvreté", value: (r) => r.v.lowincome, text: (r) => pct(r.v.lowincome), bar: { max: 0.5, color: "rgba(232,119,74,.4)" } },
         { key: "income", label: "Revenu", value: (r) => r.v.income, text: (r) => money(r.v.income) },
       ],
       sort: { key: "poverty", dir: "desc" },
@@ -213,7 +213,7 @@ export function mount(ctx) {
       affTable.setHot(r ? r.key : null);
       if (povHist && counties) {
         const c = h.cell >= 0 ? counties.rowAtCell(h.cell) : null;
-        povHist.setHot(c ? povHist.binOf(c.v.poverty)?.i ?? null : null);
+        povHist.setHot(c ? povHist.binOf(c.v.lowincome)?.i ?? null : null);
       }
     },
     onEscape() {

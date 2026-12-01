@@ -108,7 +108,7 @@ class CensusSourceTest(unittest.TestCase):
 class CheckTest(unittest.TestCase):
     def doc(self):
         out = []
-        for lid in ["density", *lenses.COUNTY_LENSES, "home", *lenses.LAND_LENSES]:
+        for lid in ["density", *lenses.COUNTY_LENSES, "home", "faith", "faith_tradition", "cellular", *lenses.LAND_LENSES]:
             fmt = "int" if lid in ("density", "median_age", "income", "home") else "pct"
             out.append({"id": lid, "format": fmt, "values": [None, 0.5, 0.25, 0.75]})
         return {"lenses": out}

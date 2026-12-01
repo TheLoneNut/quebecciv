@@ -103,7 +103,7 @@ A list sorted by population, descending (32 cities: 7 RMR and 25 AR):
   "jobs": {"agriculture": 9955, "mining": 3745, "...": null},   // 20 census sectors by key, null where withheld
   "median_income": 76000,         // Census median total income of households in 2020 (table 98-10-0061); null for a state
   "home_value": 611446,           // average standardized assessment of a single-dwelling residence (see counties.json); null for a state
-  "median_rent": null, "rent_burden": null,   // no Quebec source yet: always null
+  "median_rent": 880, "rent_burden": 0.1389,   // median monthly shelter cost of renter households (98-10-0253) and rent × 12 ÷ median_income; both null for Ottawa–Gatineau, Campbellton, Hawkesbury and the states
   "earnings": {                   // personal income tax returns of the residents, tax year 2024 (CRA SIPR table 4); null if the CRA has no such area
     "year": 2024,
     "returns": 3540690,           // returns filed (counts rounded to 10 by the CRA)
@@ -195,6 +195,7 @@ for the 98 MRC), spread over the hexes with the MRC's population (see the module
     "id": "median_age", "group": "people", "name": "Âge médian", "icon": "l-age", "emoji": "🎂",
     "unit": "années", "format": "int|usd|pct|float|minutes|years|category",   // pct values are 0..1 fractions
     "scale": "log|linear", "domain": [29, 55],   // 2nd-98th percentile of the hex values, computed at build time
+    "sparse": true,          // optional: many hexes are null on purpose (`check` notes it instead of warning); only `cellular` today
     "ramp": ["#..", "..."], "higher_is": "good|bad|neutral",
     "source": "statcan_census_cd", "description": "...",
     "values": [number|null],       // per cell; null off land (and where no MRC value exists)
@@ -209,8 +210,7 @@ Lens ids: `density` (source `statcan_population`), `median_age`, `immigrants`, `
 Îles-de-la-Madeleine (2401) included (see `county` under world.json): its people are on that one hex, so its density is
 people ÷ the whole hex, lower than the real density of the islands.
 
-**Categorical lenses** (`"format": "category"`; none exist for Quebec today, the browser and `check` still support
-them): each value is an integer index into `categories` (or null); `"categories": [{"id", "name", "color",
+**Categorical lenses** (`"format": "category"`; `faith_tradition` is the one for Quebec): each value is an integer index into `categories` (or null); `"categories": [{"id", "name", "color",
 "description"?}]` (≥ 2), `ramp` = the categories' colours in the same order, `"scale": "linear"`, `"domain": [0, n - 1]`.
 
 ## resources.json
@@ -251,7 +251,7 @@ One row per MRC on the map (98, world.json `counties` order), **column-oriented*
               "source": "statcan_population", "description": "..."}],   // one entry per column, in column order
   "columns": ["geoid", "name", "state", "population", "land_km2", "density", "growth", "employed", "unemployment",
               "median_age", "income", "lowincome", "bachelors", "immigrants", "french", "homeownership",
-              "home_value", "forest", "crop", "pasture", "developed", "cbsa", "cell"],
+              "home_value", "faith", "faith_tradition", "cellular", "forest", "crop", "pasture", "developed", "cbsa", "cell"],
   "rows": [["2401", "Communauté maritime des Îles-de-la-Madeleine", "11", 12883, 187.3, 68.8, 0.0131, 5900, 0.1214, 54.4, 75500.0, ...]]
 }
 ```
@@ -261,6 +261,13 @@ and `km2`; `pct` values are 0..1 fractions, except `growth` which is a signed fr
 use the same formulas as the matching lenses (`pipeline/build/lenses.py` `COUNTY_LENSES`). `state` is the region
 number. Land shares are the mean of the hex shares over the MRC's sample points, `null` for `pasture`. `cbsa` is the cities.json id of the city that covers most of the MRC's hexes, or `null`. `cell`
 is a representative land cell (the one nearest the centre of the MRC's largest piece; for the Îles-de-la-Madeleine, their one hex).
+
+`faith` is residents per 100 who report a religion (Census 2021 table 98-10-0354: 100 minus those with none), and `faith_tradition`
+the id of the most reported tradition (`catholic`, `protestant` = other Christians, `orthodox`, `muslim`, `jewish`, `other`, `none`;
+the names and colours are the categories of the `faith_tradition` lens): a plurality, and a declared religion is not a practised one. The
+census withholds the small groups of a small MRC; a withheld cell counts as 0 for the ranking only. `cellular` is the share of the
+MRC's municipal territory where a cellular device can be used (area, from the MSP's 9-1-1 layers, sampled on 19 points per hex);
+unorganized territories and water are unknown, not uncovered.
 
 `home_value` (dollars) is the **average standardized assessment of a single-dwelling residence**, condominiums included, from
 the municipal assessment rolls (MAMH financial profile, data of 2025; `mamh_profil_financier`): an assessed average that lags the
