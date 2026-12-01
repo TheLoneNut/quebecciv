@@ -63,7 +63,7 @@ const badge = (symbol, fill = "gold") => [
 export const CITIZEN_KINDS = {
   // workforce (C24010)
   executive: {
-    label: "Cadre", row: "workforce", cloth: "#2c3e66", accent: "#c0392b",
+    label: "Gestion", row: "workforce", cloth: "#2c3e66", accent: "#c0392b",
     shapes: () => person({
       torso: [
         { d: "M9.7 11.8L12 16.4l2.3-4.6Z", fill: "#f4f1ea" },
@@ -83,7 +83,7 @@ export const CITIZEN_KINDS = {
     }),
   },
   scholar: {
-    label: "Enseignement, droit et arts", row: "workforce", cloth: "#6a4c9c", accent: "#f4efe2",
+    label: "Enseignement, droit, arts et sports", row: "workforce", cloth: "#6a4c9c", accent: "#f4efe2",
     shapes: () => person({
       hair: "long",
       front: [
@@ -103,7 +103,7 @@ export const CITIZEN_KINDS = {
     }),
   },
   service: {
-    label: "Services et protection", row: "workforce", cloth: "#9a3a3a", accent: "#f6f4ee",
+    label: "Vente et services", row: "workforce", cloth: "#9a3a3a", accent: "#f6f4ee",
     shapes: () => person({
       torso: [
         { d: "M9.4 15.2h5.2l.8 7.8H8.6Z", fill: "accent", ink: true },
@@ -113,7 +113,7 @@ export const CITIZEN_KINDS = {
     }),
   },
   clerk: {
-    label: "Vente et bureau", row: "workforce", cloth: "#3f7a4a", accent: "#7ec85a",
+    label: "Affaires, finance et administration", row: "workforce", cloth: "#3f7a4a", accent: "#7ec85a",
     shapes: () => person({
       torso: [{ d: "M10.2 11.8L12 15l1.8-3.2Z", fill: "#f4f1ea" }],
       head: [{ d: "M7.6 5.6h8.8l1.4 1.6H6.2Z", fill: "accent", ink: true }],
@@ -125,7 +125,7 @@ export const CITIZEN_KINDS = {
     }),
   },
   farmer: {
-    label: "Agriculture", row: "workforce", cloth: "#b5483a", accent: "#e0c36a",
+    label: "Ressources naturelles et agriculture", row: "workforce", cloth: "#b5483a", accent: "#e0c36a",
     shapes: () => person({
       torso: [{ d: "M8.4 15.6h7.2V23H8.4Z M9.4 12.4v3.2M14.6 12.4v3.2", fill: "#3d6aa8", stroke: "#3d6aa8", w: 1.2 }],
       head: [
@@ -139,7 +139,7 @@ export const CITIZEN_KINDS = {
     }),
   },
   builder: {
-    label: "Construction", row: "workforce", cloth: "#e8792b", accent: "#f2c230",
+    label: "Métiers, transport et machinerie", row: "workforce", cloth: "#e8792b", accent: "#f2c230",
     shapes: () => person({
       torso: [
         { d: "M5.6 18.6h12.8", fill: "none", stroke: "#f6f0d0", w: 1.1 },
@@ -152,7 +152,7 @@ export const CITIZEN_KINDS = {
     }),
   },
   maker: {
-    label: "Production et transport", row: "workforce", cloth: "#44658f", accent: "#9aa3ad",
+    label: "Fabrication et services publics", row: "workforce", cloth: "#44658f", accent: "#9aa3ad",
     shapes: () => person({
       head: [{ d: "M8.2 5.8c.4-2.4 2-3.4 3.8-3.4s3.4 1 3.8 3.4l1.8.6v.8H8.2Z", fill: "#5a5a5e", ink: true }],
       front: [
@@ -286,7 +286,7 @@ export const CITIZEN_KINDS = {
     }),
   },
 
-  // nativity (B05002)
+  // birthplace (the kinds of the nativity row are made below)
   born_in_state: {
     label: "Né au Québec", row: "nativity", cloth: "#5a7a3a", accent: "#f2d27a",
     shapes: () => [...person(), ...badge([{ d: "M18.6 15.8l2.6 2.4h-.8v2.8h-3.6v-2.8h-.8Z", fill: "#3a2a14" }])],
@@ -311,6 +311,12 @@ export const CITIZEN_KINDS = {
     ], "accent")],
   },
 };
+
+// nativity (the Census row of immigrant status): its four categories reuse the art of the birthplace kinds
+CITIZEN_KINDS.non_immigrant = { ...CITIZEN_KINDS.born_in_state, label: "Non-immigrant" };
+CITIZEN_KINDS.immigrant_early = { ...CITIZEN_KINDS.foreign_born, label: "Immigrant arrivé avant 2001", cloth: "#7a4a8a" };
+CITIZEN_KINDS.immigrant_recent = { ...CITIZEN_KINDS.foreign_born, label: "Immigrant arrivé de 2001 à 2021", cloth: "#c45a7a" };
+CITIZEN_KINDS.non_permanent = { ...CITIZEN_KINDS.other_state, label: "Résident non permanent", cloth: "#4a7aa8" };
 
 function mortar(tassel, col = "#24365e") {
   // a flat board and a shallow band above the brow: the head (top at y 3.4) shows its face below y ≈ 5
@@ -468,5 +474,6 @@ export const CITIZEN_ROWS = {
   age: ["child", "young", "midlife", "elder"],
   commute: ["drove_alone", "carpool", "transit", "walk", "other", "home"],
   education: ["less_than_hs", "high_school", "some_college", "bachelors", "graduate"],
-  nativity: ["born_in_state", "other_state", "native_abroad", "foreign_born"],
+  nativity: ["non_immigrant", "immigrant_early", "immigrant_recent", "non_permanent"],
+  birthplace: ["born_in_state", "other_state", "foreign_born"],
 };

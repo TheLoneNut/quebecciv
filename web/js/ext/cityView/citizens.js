@@ -1,4 +1,4 @@
-// City View "Citizens" rows: the metro's people as rows of small figures (citizens.json, ACS 1-year).
+// City View "Citizens" rows: the metro's people as rows of small figures (citizens.json, Census 2021).
 //
 //   citizensHtml(m, data) → HTML      the rows (placeholders for the figure canvases)
 //   mountCitizens(host, m, data)       paints the figures and wires the hover / focus read-out
@@ -11,27 +11,28 @@ import { esc, fixed, int, pct } from "../../format.js";
 import { compact } from "./fmt.js";
 import { CATEGORY_COLOR, figureCanvas, loadPainter } from "./figures.js";
 
-// TODO(quebecciv): no Quebec data yet (citizens.json); the wording below is neutral until a Quebec source feeds it.
 const ROWS = [
   { id: "workforce", title: "Main-d’œuvre", sub: "selon la profession", noun: ["personne en emploi", "personnes en emploi"], n: null },
   { id: "age", title: "Générations", sub: "selon l’âge", noun: ["résident", "résidents"], n: null },
   { id: "commute", title: "Trajet", sub: "comment on se rend au travail", noun: ["personne en emploi", "personnes en emploi"], n: null },
   { id: "education", title: "Scolarité", sub: "adultes de 25 ans et plus", noun: ["adulte", "adultes de 25 ans et +"], n: 10 },
-  { id: "nativity", title: "Origines", sub: "lieu de naissance des résidents", noun: ["résident", "résidents"], n: 10 },
+  { id: "nativity", title: "Origines", sub: "statut d’immigrant des résidents", noun: ["résident", "résidents"], n: 10 },
+  // Only the census metropolitan areas have a birthplace table: the row is left out, without a word, for the others.
+  { id: "birthplace", title: "Lieu de naissance", sub: "RMR seulement", noun: ["résident", "résidents"], n: 10, optional: true },
 ];
 
 // [singular verb phrase, plural verb phrase] per category, for "1 personne sur 7 à X est …" / "7 personnes sur 10 … sont …".
 const PHRASE = {
   workforce: {
-    executive: ["est cadre ou gestionnaire", "sont cadres ou gestionnaires"],
-    engineer: ["travaille en génie, en informatique ou en sciences", "travaillent en génie, en informatique ou en sciences"],
-    scholar: ["travaille en enseignement, en droit, dans les arts ou les médias", "travaillent en enseignement, en droit, dans les arts ou les médias"],
+    executive: ["occupe un poste de gestion", "occupent un poste de gestion"],
+    engineer: ["travaille en sciences naturelles ou appliquées (génie, informatique, sciences)", "travaillent en sciences naturelles ou appliquées (génie, informatique, sciences)"],
+    scholar: ["travaille en enseignement, en droit, en services sociaux, dans les arts, la culture ou le sport", "travaillent en enseignement, en droit, en services sociaux, dans les arts, la culture ou le sport"],
     healer: ["travaille en santé", "travaillent en santé"],
-    service: ["travaille en restauration, en entretien, en soins ou en protection", "travaillent en restauration, en entretien, en soins ou en protection"],
-    clerk: ["travaille dans la vente ou au bureau", "travaillent dans la vente ou au bureau"],
-    farmer: ["travaille en agriculture, en pêche ou en foresterie", "travaillent en agriculture, en pêche ou en foresterie"],
-    builder: ["construit, installe ou répare", "construisent, installent ou réparent"],
-    maker: ["travaille en usine, en transport ou en entrepôt", "travaillent en usine, en transport ou en entrepôt"],
+    service: ["travaille dans la vente ou les services (commerce, restauration, soins, protection)", "travaillent dans la vente ou les services (commerce, restauration, soins, protection)"],
+    clerk: ["travaille en affaires, en finance ou en administration", "travaillent en affaires, en finance ou en administration"],
+    farmer: ["travaille en agriculture, en pêche, en foresterie ou dans les mines", "travaillent en agriculture, en pêche, en foresterie ou dans les mines"],
+    builder: ["exerce un métier, conduit du transport ou de l’équipement", "exercent un métier, conduisent du transport ou de l’équipement"],
+    maker: ["travaille en fabrication ou dans les services publics", "travaillent en fabrication ou dans les services publics"],
   },
   age: {
     child: ["est un enfant (moins de 18 ans)", "sont des enfants (moins de 18 ans)"],
@@ -41,35 +42,41 @@ const PHRASE = {
   },
   commute: {
     drove_alone: ["se rend au travail seul en voiture", "se rendent au travail seuls en voiture"],
-    carpool: ["fait du covoiturage pour aller travailler", "font du covoiturage pour aller travailler"],
+    carpool: ["va travailler en auto avec d’autres personnes", "vont travailler en auto avec d’autres personnes"],
     transit: ["prend le transport en commun pour aller travailler", "prennent le transport en commun pour aller travailler"],
     walk: ["va travailler à pied", "vont travailler à pied"],
-    other: ["va travailler à vélo, en taxi, à moto ou autrement", "vont travailler à vélo, en taxi, à moto ou autrement"],
+    other: ["va travailler à vélo, à moto ou autrement", "vont travailler à vélo, à moto ou autrement"],
     home: ["travaille à domicile", "travaillent à domicile"],
   },
   education: {
     less_than_hs: ["n’a pas de diplôme d’études secondaires", "n’ont pas de diplôme d’études secondaires"],
     high_school: ["a un diplôme d’études secondaires, sans études postsecondaires", "ont un diplôme d’études secondaires, sans études postsecondaires"],
-    some_college: ["a fait des études collégiales ou professionnelles", "ont fait des études collégiales ou professionnelles"],
+    some_college: ["a un diplôme de métier, de cégep ou d’université inférieur au baccalauréat", "ont un diplôme de métier, de cégep ou d’université inférieur au baccalauréat"],
     bachelors: ["a un baccalauréat (sans diplôme supérieur)", "ont un baccalauréat (sans diplôme supérieur)"],
-    graduate: ["a une maîtrise, un diplôme professionnel ou un doctorat", "ont une maîtrise, un diplôme professionnel ou un doctorat"],
+    graduate: ["a un diplôme supérieur au baccalauréat (maîtrise, doctorat, médecine)", "ont un diplôme supérieur au baccalauréat (maîtrise, doctorat, médecine)"],
   },
   nativity: {
-    born_in_state: ["est né dans la région où il habite", "sont nés dans la région où ils habitent"],
+    non_immigrant: ["n’est pas un immigrant", "ne sont pas des immigrants"],
+    immigrant_early: ["est un immigrant arrivé avant 2001", "sont des immigrants arrivés avant 2001"],
+    immigrant_recent: ["est un immigrant arrivé de 2001 à 2021", "sont des immigrants arrivés de 2001 à 2021"],
+    non_permanent: ["est un résident non permanent", "sont des résidents non permanents"],
+  },
+  birthplace: {
+    born_in_state: ["est né au Québec", "sont nés au Québec"],
     other_state: ["est né ailleurs au Canada", "sont nés ailleurs au Canada"],
-    native_abroad: ["est un citoyen canadien né à l’étranger", "sont des citoyens canadiens nés à l’étranger"],
-    foreign_born: ["est né dans un autre pays", "sont nés dans un autre pays"],
+    foreign_born: ["est né à l’étranger", "sont nés à l’étranger"],
   },
 };
 
 // Short legend labels (the file's labels are long).
 const SHORT = {
-  workforce: { executive: "Cadres", engineer: "Génie et sciences", scholar: "Enseignement et arts", healer: "Santé", service: "Services",
-    clerk: "Vente et bureau", farmer: "Primaire", builder: "Métiers", maker: "Fabrication et transport" },
+  workforce: { executive: "Gestion", engineer: "Sciences", scholar: "Enseignement et arts", healer: "Santé", service: "Vente et services",
+    clerk: "Affaires et administration", farmer: "Ressources naturelles", builder: "Métiers et transport", maker: "Fabrication" },
   age: { child: "Moins de 18 ans", young: "18–34", midlife: "35–64", elder: "65+" },
-  commute: { drove_alone: "Auto, seul", carpool: "Covoiturage", transit: "Transport en commun", walk: "À pied", other: "Vélo et autres", home: "À domicile" },
-  education: { less_than_hs: "Sans diplôme", high_school: "Secondaire", some_college: "Collégial", bachelors: "Baccalauréat", graduate: "Cycles supérieurs" },
-  nativity: { born_in_state: "Cette région", other_state: "Ailleurs au Canada", native_abroad: "Citoyens nés à l’étranger", foreign_born: "Autre pays" },
+  commute: { drove_alone: "Auto, seul", carpool: "Auto, à plusieurs", transit: "Transport en commun", walk: "À pied", other: "Vélo et autres", home: "À domicile" },
+  education: { less_than_hs: "Sans diplôme", high_school: "Secondaire", some_college: "Métier, cégep", bachelors: "Baccalauréat", graduate: "Cycles supérieurs" },
+  nativity: { non_immigrant: "Non-immigrants", immigrant_early: "Immigrants avant 2001", immigrant_recent: "Immigrants 2001–2021", non_permanent: "Non permanents" },
+  birthplace: { born_in_state: "Nés au Québec", other_state: "Ailleurs au Canada", foreign_born: "À l’étranger" },
 };
 
 /** Largest-remainder rounding of counts into n figures (the pipeline's method, for rows without figures). */
@@ -142,8 +149,8 @@ export function citizensHtml(m, data) {
   // Headline: median age, degrees, foreign-born, and the "great person" call-out (the strongest specialist).
   const med = row0.age?.median, usMed = nat.age?.median;
   const ba = row0.education?.bachelors_plus, usBa = nat.education?.bachelors_plus;
-  const fb = row0.nativity?.foreign_born ?? row0.nativity?.shares?.foreign_born;
-  const usFb = nat.nativity?.foreign_born ?? nat.nativity?.shares?.foreign_born;
+  const fb = row0.nativity?.immigrants;
+  const usFb = nat.nativity?.immigrants;
   const chip = (v, us, fmt, lbl, tip) => (v == null ? "" : `<div class="cv-cz-chip" title="${esc(tip)}"><b>${fmt(v)}</b><span>${esc(lbl)}</span>${us != null ? `<small>Québec ${fmt(us)}</small>` : ""}</div>`);
   const top = (row0.specialists || []).find((s) => s.ratio >= (data.rule?.specialist_high ?? 1.5));
   const topRow = ROWS.find((r) => r.id === top?.row);
@@ -155,6 +162,7 @@ export function citizensHtml(m, data) {
   const rows = ROWS.map((rd) => {
     const row = row0[rd.id];
     const head = `<div class="cv-cz-h"><b>${esc(rd.title)}</b><span>${esc(rd.sub)}</span></div>`;
+    if (!row && rd.optional) return "";
     if (!row) {
       return `<div class="cv-cz-row missing" data-row="${rd.id}">${head}
         <p class="muted cv-note">Ce tableau n’a pas été publié pour ${esc(c.name)} (${esc(data.vintage || "recensement")}) : cette rangée est omise.</p></div>`;
@@ -200,7 +208,7 @@ export function citizensHtml(m, data) {
     <div class="cv-cz-top">
       ${chip(med, usMed, (v) => fixed(v, 1), "âge médian", "Âge médian")}
       ${chip(ba, usBa, (v) => pct(v, 0), "avec un baccalauréat", "Adultes de 25 ans et plus titulaires d’un baccalauréat ou plus")}
-      ${chip(fb, usFb, (v) => pct(v, 0), "nés à l’étranger", "Résidents nés dans un autre pays")}
+      ${chip(fb, usFb, (v) => pct(v, 0), "immigrants", "Part des résidents qui sont des immigrants (nés à l’étranger et ayant obtenu le droit de résider au Canada)")}
     </div>
     ${great}
     ${unreliable}

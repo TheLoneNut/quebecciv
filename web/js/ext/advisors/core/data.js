@@ -434,36 +434,41 @@ function extendDistricts(data, d) {
   }
 }
 
-// Citizens: a few telling shares of each ACS row (the City View draws the whole mix as person icons).
+// Citizens: a few telling shares of each Census row (the City View draws the whole mix as person icons).
 const CZ = [
-  ["workforce", "executive", "Cadres et gestionnaires"], ["workforce", "engineer", "Ingénieurs et scientifiques"], ["workforce", "healer", "Santé"],
-  ["workforce", "service", "Services"], ["workforce", "farmer", "Agriculture et forêt"], ["workforce", "builder", "Construction et réparation"],
-  ["workforce", "maker", "Usine et transport"],
+  ["workforce", "executive", "Gestion"], ["workforce", "engineer", "Sciences naturelles et appliquées"], ["workforce", "healer", "Santé"],
+  ["workforce", "service", "Vente et services"], ["workforce", "farmer", "Ressources naturelles et agriculture"], ["workforce", "builder", "Métiers et transport"],
+  ["workforce", "maker", "Fabrication et services publics"],
   ["age", "child", "Enfants"], ["age", "young", "Jeunes adultes"], ["age", "elder", "Aînés 65+"],
   ["commute", "drove_alone", "Auto en solo"], ["commute", "transit", "Transport en commun"], ["commute", "walk", "Marche"], ["commute", "home", "Télétravail"],
   ["education", "graduate", "Études supérieures"],
-  ["nativity", "born_in_state", "Nés dans la région"], ["nativity", "foreign_born", "Nés à l’étranger"],
+  ["nativity", "non_immigrant", "Non-immigrants"], ["nativity", "immigrant_recent", "Immigrants de 2001 à 2021"], ["nativity", "non_permanent", "Résidents non permanents"],
+  ["birthplace", "other_state", "Nés ailleurs au Canada"], ["birthplace", "foreign_born", "Nés à l’étranger (RMR)"],
 ];
 function extendCitizens(data, cz) {
   const { metros } = data.levels;
   const vint = cz.vintage || "Recensement de 2021";
   const label = new Map(Object.entries(cz.groups || {}).flatMap(([row, list]) => list.map((g) => [`${row}.${g.key}`, g.label])));
   const rowDesc = cz.rows || {};
-  const grp = { workforce: "Citoyens : travail", age: "Citoyens : âge", commute: "Citoyens : trajet", education: "Citoyens : scolarité", nativity: "Citoyens : origine" };
+  const grp = { workforce: "Citoyens : travail", age: "Citoyens : âge", commute: "Citoyens : trajet", education: "Citoyens : scolarité", nativity: "Citoyens : origine", birthplace: "Citoyens : origine" };
   metros.addFields([
     ...CZ.map(([row, key, lbl]) => F4(`cz_${key}`, lbl, "pct", {
-      unit: `part de ${(rowDesc[row] || row).toLowerCase()}`, source: "statcan_industry", group: grp[row],
+      unit: `part de ${(rowDesc[row] || row).toLowerCase()}`, source: "statcan_citizens", group: grp[row],
       description: `${label.get(`${row}.${key}`) || lbl} : part de ${(rowDesc[row] || row).toLowerCase()} (${vint}). Vide lorsque le territoire est absent de ce tableau.${row === "commute" ? " Parts des personnes en emploi, pas de tous les résidents." : ""}`,
     })),
-    F4("cz_median_age", "Âge médian", "years", { unit: "ans", source: "statcan_industry", group: grp.age, description: `Âge médian des résidents (${vint}) : la médiane propre au territoire, contrairement à l’agrégation des MRC.` }),
-    F4("cz_degree", "Baccalauréat ou plus", "pct", { unit: "des adultes de 25 ans et plus", source: "statcan_industry", group: grp.education, description: `Adultes de 25 ans et plus titulaires d’un baccalauréat ou plus (${vint}).` }),
-    F4("cz_specialist", "Citoyen le plus surreprésenté", "text", { source: "statcan_industry", group: "Citoyens", description: `La catégorie la plus surreprésentée par rapport à la part nationale (au moins 1,5 fois). ${cz.rule?.text || ""}` }),
+    F4("cz_median_age", "Âge médian", "years", { unit: "ans", source: "statcan_citizens", group: grp.age, description: `Âge médian des résidents (${vint}) : la médiane propre au territoire, contrairement à l’agrégation des MRC.` }),
+    F4("cz_immigrants", "Immigrants", "pct", { unit: "des résidents", source: "statcan_citizens", group: grp.nativity, description: `Part des résidents qui sont des immigrants (${vint}).` }),
+    F4("cz_commute_minutes", "Durée moyenne du trajet", "minutes", { unit: "minutes", source: "statcan_citizens", group: grp.commute, description: `Durée moyenne du trajet vers le travail (${vint}), personnes ayant un lieu de travail habituel.` }),
+    F4("cz_degree", "Baccalauréat ou plus", "pct", { unit: "des adultes de 25 ans et plus", source: "statcan_citizens", group: grp.education, description: `Adultes de 25 ans et plus titulaires d’un baccalauréat ou plus (${vint}).` }),
+    F4("cz_specialist", "Citoyen le plus surreprésenté", "text", { source: "statcan_citizens", group: "Citoyens", description: `La catégorie la plus surreprésentée par rapport à la part nationale (au moins 1,5 fois). ${cz.rule?.text || ""}` }),
   ]);
   for (const r of metros.rows) {
     const c = cz.cities?.[r.key];
     for (const [row, key] of CZ) r.v[`cz_${key}`] = c?.[row]?.shares?.[key] ?? null;
     r.v.cz_median_age = c?.age?.median ?? null;
     r.v.cz_degree = c?.education?.bachelors_plus ?? null;
+    r.v.cz_immigrants = c?.nativity?.immigrants ?? null;
+    r.v.cz_commute_minutes = c?.commute?.avg_minutes ?? null;
     const sp = (c?.specialists || []).find((s) => s.ratio >= 1);
     r.v.cz_specialist = sp ? `${label.get(`${sp.row}.${sp.key}`) || sp.key} ×${String(+sp.ratio.toFixed(1)).replace(".", ",")}${c.reliable === false ? " (AR : approximatif)" : ""}` : null;
   }

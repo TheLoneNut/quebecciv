@@ -275,10 +275,57 @@ a `check(web_dir)`. Shared rules:
   Almanach can quote them.
 * **Loading** (browser): `infrastructure` and `wonders` load eagerly right after the first frame (keep each
   **under ~300 kB**); `citizens`, `districts`, `disasters` load on demand with `app.loadData(name)`.
-* **Not produced for Quebec** (no open data, or not wired yet): `citizens.json`, `trade.json`, `military.json`,
-  `disasters.json`. The browser never requests `military` or `trade` (they are not in `EAGER_DATA` in `main.js`; to
-  bring one back, add it there and to `ext/layers/index.js`). `citizens` and `disasters` are still requested on demand and
-  the 404 is treated as "no data". Their usaciv shapes are in the usaciv repository.
+* **Not produced for Quebec** (no open data, or not wired yet): `trade.json`, `military.json`, `disasters.json`.
+  The browser never requests `military` or `trade` (they are not in `EAGER_DATA` in `main.js`; to bring one back, add it
+  there and to `ext/layers/index.js`). `disasters` is still requested on demand and the 404 is treated as "no data".
+  Their usaciv shapes are in the usaciv repository.
+
+### citizens.json (lazy)
+
+Who lives in each city (Census 2021), as rows of categories that the City View draws as figures, built by
+`pipeline/build/citizens.py` from `statcan_citizens` (tables 98-10-0020, 0300, 0302, 0309, 0455, 0457, 0594).
+
+```jsonc
+{
+  "version": 1, "vintage": "Recensement de 2021", "year": 2021, "sources": ["statcan_citizens"],
+  "rows":   {"workforce": "personnes en emploi", "age": "résidents", "commute": "personnes en emploi",
+             "education": "adultes de 25 ans et plus", "nativity": "résidents", "birthplace": "résidents"},
+  "groups": {"workforce": [{"key": "executive", "label": "Gestion", "noc": "0"}, ...],      // categories, in display order
+             "age": [{"key": "child", "label": "Moins de 18 ans"}, ...], ...},
+  "figures": {"workforce": 20, "age": 10, "commute": 10, "education": 10, "nativity": 10, "birthplace": 10},
+  "rule": {"specialist_high": 1.5, "specialist_low": 0.67, "specialist_min_share": 0.01, "specialist_min_total": 1000,
+           "reliable_max": 0.10, "text": "..."},
+  "national": {"workforce": ROW, "age": ROW, ...},           // Quebec as a whole, same row shape as a city's
+  "cities": {"24462": {"workforce": ROW | null, "age": ROW | null, "commute": ..., "education": ..., "nativity": ...,
+                       "birthplace": ROW | null, "reliable": true,
+                       "specialists": [{"row": "nativity", "key": "immigrant_early", "share": 0.1, "national": 0.07, "ratio": 1.7}]},
+             "24468": {...}, "24330": null}                  // null: no row at all
+}
+// ROW = {"total": 3516000, "counts": {key: int}, "shares": {key: 0..1}, "figures": {key: int}, "reliable": true|false|null,
+//        "ci": 0.0017 | null, + extras}
+```
+
+* Categories: `workforce` = `executive` (NOC 0), `engineer` (2), `scholar` (4 and 5), `healer` (3), `service` (6),
+  `clerk` (1), `farmer` (8), `builder` (7), `maker` (9); `age` = `child` (under 18), `young` (18–34), `midlife` (35–64),
+  `elder` (65+); `commute` = `drove_alone`, `carpool`, `transit`, `walk`, `other` (bicycle, motorcycle, rest), `home`;
+  `education` = `less_than_hs`, `high_school`, `some_college` (apprenticeship, trades, CEGEP and university below the
+  bachelor's), `bachelors`, `graduate`; `nativity` = `non_immigrant`, `immigrant_early` (before 2001), `immigrant_recent`
+  (2001 to 2021), `non_permanent`; `birthplace` = `born_in_state` (Quebec), `other_state` (elsewhere in Canada),
+  `foreign_born`. The keys are those of `web/js/render/art/people.js`; the labels are Quebec French.
+* Only the seven RMR have `birthplace` (table 98-10-0302 has no agglomerations); the other cities have `null`.
+* `figures` of a row add up to its N in `figures`. `reliable` is `ci <= rule.reliable_max` (`ci` = half the 95 % confidence
+  interval of the row's total, as a share of it); `null` and `ci: null` for `age` (100 % data). A city's `reliable` is
+  `false` as soon as one of its rows is `false`.
+* **A row with any unknown (suppressed) category is `null`** for that city, never zero-filled. Today that is only
+  Campbellton and Hawkesbury, the two smallest agglomerations.
+* Extras: `age.median` (years), `education.bachelors_plus` (share of the adults 25+), `nativity.immigrants` (share of
+  all residents), `commute.avg_minutes` (average duration, people with a usual place of work).
+* `specialists` are the categories (never from `age`) whose share is at least `specialist_high` times Quebec's, or at most
+  `specialist_low` times it, with at least `specialist_min_share` of the row and a row of at least
+  `specialist_min_total` people; sorted by `ratio`, descending.
+* The census counts people where they live, including the Quebec part only for Ottawa–Gatineau, Campbellton and
+  Hawkesbury. `cities.json` `population` is an estimate and can differ from the census total of the `age` row (for
+  Campbellton, 2 967 against 1 350).
 
 ### districts.json (lazy)
 

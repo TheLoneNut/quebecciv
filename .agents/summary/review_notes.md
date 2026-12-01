@@ -31,4 +31,4 @@ Checked on 2026-12-01 against the repository. `python -m unittest discover -s te
 1. Update the `pyproject.toml` description.
 2. Add a CI job that runs `python -m unittest discover -s tests` and `python -m pipeline check --offline` (the data is committed, so `check` needs no network).
 3. Document `TOPICS` table ids in `data_sources.md`.
-4. When `citizens`, `trade`, `military` or `disasters` land, update `decisions_and_gaps.md`, `data_models.md` and `AGENTS.md` together.
+4. When `trade`, `military` or `disasters` land, update `decisions_and_gaps.md`, `data_models.md` and `AGENTS.md` together.

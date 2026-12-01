@@ -30,7 +30,7 @@ const SHORT = {
   mil_guard_reserve: "Réserve", mil_civilian: "Civils défense", def_spending: "Défense ($)", def_per_resident: "Défense $ par hab.",
   def_pct_gdp: "Défense % du PIB", installations: "Instal&shy;lations", encampment: "Garnison", city_type: "Type de ville", n_districts: "Districts (n)",
   qcew_jobs: "Emplois", qcew_pay: "Paie", top_industry: "Industrie principale", top_lq: "QL max.", cz_median_age: "Âge médian",
-  cz_degree: "Diplôme", cz_specialist: "Citoyen principal", cz_drove_alone: "Auto en solo", cz_transit: "Transport en commun", cz_home: "Télétravail",
+  cz_degree: "Diplôme", cz_specialist: "Citoyen principal", cz_drove_alone: "Auto en solo", cz_transit: "Transport en commun", cz_home: "Télétravail", cz_immigrants: "Immigrants", cz_commute_minutes: "Trajet (min)",
 };
 const OP_LABEL = { contains: "contient" };
 const OPS = { num: [">", "≥", "<", "≤", "="], text: ["=", "contains", "≠"] };

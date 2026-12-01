@@ -44,7 +44,7 @@ this repository are in English.
 Some usaciv layers have no open data for Quebec, and are absent rather than faked:
 
 - **Trade routes, military sites, disasters:** no open dataset.
-- **Citizens (the person icons of the City View):** needs census tables by metropolitan area that are not wired yet.
+- **Citizens (the person icons of the City View):** from the 2021 Census tables by metropolitan area and agglomeration (`statcan_citizens`); the place of birth is only available for the seven metropolitan areas.
 - **Ports and airports:** located and classified, but there is no tonnage or passenger count in open data, so
   nothing is ranked by activity.
 - **Hydroelectric stations,** Quebec's largest resource: the 40 stations of 100 MW or more are placed at their main dam

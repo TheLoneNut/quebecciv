@@ -58,7 +58,7 @@ Plain ES modules and Canvas 2D. `web/js/main.js` is the app shell (state, input,
 files are loaded first (`world`, `cities`, `states`, `nation`, `lenses`, `resources`, `sources`); optional files
 (`infrastructure`, `wonders` eagerly after the first frame; `districts`, `citizens`, `disasters`, `counties` on demand)
 come through `app.loadData(name)` and a missing file (404) simply means "no data". `military` and `trade` are never
-requested (no Quebec data); `citizens` and `disasters` still 404 when City View, the Explorer or the Culture advisor open.
+requested (no Quebec data); only `disasters` still 404s when the Culture advisor opens (`citizens.json` exists since the 2021 Census citizen rows).
 Extensions (`web/js/ext/`: `cityView`, `advisors`, `layers`) use the app API documented in `docs/DATA_CONTRACTS.md`.
 See [browser.md](browser.md).
 
