@@ -56,7 +56,9 @@ Hawkesbury. The sources are listed in `docs/SOURCE_MAPPING.md`.
   "grid": {"radius": 10.0, "cols": 118, "rows": 160},
   "width": 2010.0, "height": 2384.1, "margin": 200.0,
   "owner":  [int],   // -1 water, -2 land outside Quebec (Ontario, the Maritimes, Labrador, Nunavut, the US; shown in the fog), >=0 index into states
-  "county": [int],   // index into counties, -1 if none
+  "county": [int],   // index into counties, -1 if none. Every MRC owns at least one hex: one too small to win a hex by the
+                     // vote of the 7 sample points (the Îles-de-la-Madeleine, 2401) takes the hex under most of its islands,
+                     // which becomes land of its region with all 7 samples in that MRC
   "elev":   [int],   // metres. Land: mean of land samples only. Water: mean of the ETOPO1 samples below sea level (<= 0)
   "elev_max": [int], // metres, the highest land sample in the hex (0 for water); the art uses it for snow
   "water":  [int],   // 0 land, 1 ocean, 2 coast, 3 lake
@@ -201,8 +203,9 @@ for the 98 MRC), spread over the hexes with the MRC's population (see the module
 
 Lens ids: `density` (source `statcan_population`), `median_age`, `immigrants`, `visible_minority`, `indigenous`, `french`,
 `english`, `bilingual`, `income`, `lowincome`, `bachelors`, `homeownership`, `catholic`, `no_religion` (all
-`statcan_census_cd`), and `forest`, `farmland` (crop only), `developed` (`nrcan_landcover`). The Îles-de-la-Madeleine
-MRC (2401) has no hex at 10 km and is not placed.
+`statcan_census_cd`), and `forest`, `farmland` (crop only), `developed` (`nrcan_landcover`). Every MRC owns a hex, the
+Îles-de-la-Madeleine (2401) included (see `county` under world.json): its people are on that one hex, so its density is
+people ÷ the whole hex, lower than the real density of the islands.
 
 **Categorical lenses** (`"format": "category"`; none exist for Quebec today, the browser and `check` still support
 them): each value is an integer index into `categories` (or null); `"categories": [{"id", "name", "color",
@@ -254,9 +257,8 @@ One row per MRC on the map (98, world.json `counties` order), **column-oriented*
 `rows[i][j]` is column `columns[j]` of MRC i. `format` is one of the lens formats plus `text` (geoid, name, state, cbsa)
 and `km2`; `pct` values are 0..1 fractions, except `growth` which is a signed fraction (−0.25..0.25). The census columns
 use the same formulas as the matching lenses (`pipeline/build/lenses.py` `COUNTY_LENSES`). `state` is the region
-number. Land shares are the mean of the hex shares over the MRC's sample points, `null` for an MRC no sample hits
-(2401) and for `pasture`. `cbsa` is the cities.json id of the city that covers most of the MRC's hexes, or `null`. `cell`
-is a representative land cell (the one nearest the centre of the MRC's largest piece), `null` for 2401.
+number. Land shares are the mean of the hex shares over the MRC's sample points, `null` for `pasture`. `cbsa` is the cities.json id of the city that covers most of the MRC's hexes, or `null`. `cell`
+is a representative land cell (the one nearest the centre of the MRC's largest piece; for the Îles-de-la-Madeleine, their one hex).
 
 ## Optional map-layer files
 

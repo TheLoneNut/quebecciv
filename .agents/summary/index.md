@@ -30,7 +30,7 @@ Other documents in the repository:
 Facts worth knowing before anything else:
 - "State" means one of the **17 administrative regions** (id = official number "01".."17"); "county" means one of the
   **98 MRC** (census divisions, 4-digit CDUID); a city id is a **5-digit CMA/CA code** (e.g. 24462 = Montréal). Currency is CAD.
-- The hex radius is **10 km**: 118 × 160 cells, 5,720 of them Quebec land.
+- The hex radius is **10 km**: 118 × 160 cells, 5,721 of them Quebec land.
 - Everything the user sees is **Québec French**, written directly in the JS and in the pipeline's published text. Code,
   identifiers, comments and documentation are English.
 - `null` means unknown and is never written as 0.

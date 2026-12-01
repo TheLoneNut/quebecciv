@@ -31,7 +31,7 @@
 
 ## Known limits
 
-- Îles-de-la-Madeleine (MRC 2401) has no hex at 10 km: `counties.cell` null, not placed on lenses (12,883 people), `check` WARNs twice.
+- The Îles-de-la-Madeleine (MRC 2401) have one hex for the whole archipelago (hex 15074): their density (people ÷ a whole hex, 49,6/km²) reads lower than the islands' own (68,8), and their relief and cover are those of one island hex. Giving them more than one hex (the chain is about 60 km) would need a rule for splitting the MRC's samples.
 - City `median_income`, `median_rent`, `home_value`, `rent_burden` are null. Cities do have CRA `earnings` (mean employment income, income mix): means of tax filers, not household medians, so they are not poured into `median_income`; none exists for MRC or regions.
 - The Prosperity advisor's housing sections (home value, rent burden) are empty for Quebec; its earnings sections are the part with data.
 - Median lenses (age, income) averaged over hexes that mix MRC are approximations; Nord-du-Québec is one huge MRC.

@@ -45,7 +45,7 @@ graph TB
 
 ## Scale of the map
 
-- Hex radius 10 km, 118 x 160 cells, 5,720 land cells in Quebec.
+- Hex radius 10 km, 118 x 160 cells, 5,721 land cells in Quebec.
 - 17 regions ("states"), 98 MRC ("counties"), 32 cities (7 RMR and 25 AR).
 - 19 `Source` classes (in 15 modules), 10 builders (`catalog` runs last), 3 builder helpers (`yields`, `growth`, `locator`).
 

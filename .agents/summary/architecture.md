@@ -43,7 +43,7 @@ docs/               DATA_CONTRACTS.md, SOURCE_MAPPING.md
   The parameters live in the `_world` interim (`projection`) so every builder uses the same one. The land-cover source reads
   NRCan's EPSG:3978 (Lambert conformal conic) through `LambertConformal` in `geo.py`.
 - **Map coordinates:** map km, origin top-left, y down. The map is 2010 × 2384 km including a 200 km margin around the nation.
-- **Hex grid:** pointy-top, odd-r, index = `row * cols + col`; radius 10 km, 118 columns × 160 rows (18,880 cells, 5,720
+- **Hex grid:** pointy-top, odd-r, index = `row * cols + col`; radius 10 km, 118 columns × 160 rows (18,880 cells, 5,721
   Quebec land). The hex math exists twice: `pipeline/core/hexgrid.py` and `web/js/hex.js`; change both together
   (`tests/test_hexgrid.py` compares them with a fixture from `tests/make_hex_fixture.py`).
 - **Ownership:** `owner[cell]` is -1 water, -2 land outside Quebec (drawn in the fog), ≥0 index of the region. A hex belongs

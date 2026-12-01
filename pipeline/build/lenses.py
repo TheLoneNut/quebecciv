@@ -2,8 +2,9 @@
 
 Each hex is sampled at 7 points (see world.py). An MRC's population is spread over the hexes in proportion to how many of
 all its sample points fall in each hex, so every MRC's people are counted exactly once. An MRC that no sample point hits
-(Îles-de-la-Madeleine at 10 km) is added in full to the hex holding its centre, or to the nearest land hex if that centre
-lies on water; if there is none within reach it is not placed. Density = people ÷ the hex's land area; every other
+is added in full to the hex holding its centre, or to the nearest land hex if that centre lies on water; if there is none
+within reach it is not placed. (Today there is none: world.py gives every MRC a hex, the Îles-de-la-Madeleine included,
+so this is a safety net.) Density = people ÷ the hex's land area; every other
 census lens is the mean of the MRC values in the hex, weighted by those people.
 """
 

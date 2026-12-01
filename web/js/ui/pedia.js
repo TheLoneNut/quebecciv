@@ -78,8 +78,9 @@ export function initPedia(data) {
       et non la somme de ses villes : les territoires ruraux comptent aussi.</p>
       <p>Les <b>rangs</b> (« n° 3 sur 17 ») comparent les 17 régions administratives; 1 est la plus grande.</p>
       <p>Les RMR et les AR à cheval sur plusieurs régions sont listées sous chaque région touchée, avec les chiffres de toute la ville.</p>
-      <p>Sous les régions se trouvent les 98 MRC (et territoires équivalents). La MRC des Îles-de-la-Madeleine est trop petite pour occuper
-      un hexagone de 10 km : elle ne peut pas être surlignée sur la carte.</p>
+      <p>Sous les régions se trouvent les 98 MRC (et territoires équivalents). Les Îles-de-la-Madeleine, trop petites pour gagner un
+      hexagone de 10 km au vote des points d’échantillonnage, occupent l’hexagone qui porte la plus grande partie de leurs îles : il
+      représente tout l’archipel, et sa densité est donc plus basse que celle des îles elles-mêmes.</p>
       ${data.states ? "" : `<p class="muted">Cette version des données n'a pas de states.json : les panneaux de région n'affichent que les noms et les villes.</p>`}`,
     Terrain: () => {
       const t = data.w?.tables || resolveTables(data.world.tables);

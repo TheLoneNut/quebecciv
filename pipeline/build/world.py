@@ -28,7 +28,7 @@ LAND, OCEAN, COAST, LAKE = range(4)
 TIDAL_SEA_SHARE = 0.5  # share of ETOPO samples below 0 m that keeps a sea-centred hex as water
 COAST_DEPTH_M = -200
 WATER_TABLE = [
-    {"id": LAND, "name": "Terre", "rule": "Au moins 4 des 7 points d'échantillonnage de l'hexagone (centre + 6) tombent dans les contours des régions du Québec ou de la terre voisine de Natural Earth, sauf si le centre est en mer et que la moyenne ETOPO1 est au niveau de la mer ou en dessous, ou qu'au moins la moitié de ses échantillons ETOPO1 le sont (les baies à marée, comme la baie James, restent de l'eau)."},
+    {"id": LAND, "name": "Terre", "rule": "Au moins 4 des 7 points d'échantillonnage de l'hexagone (centre + 6) tombent dans les contours des régions du Québec ou de la terre voisine de Natural Earth, sauf si le centre est en mer et que la moyenne ETOPO1 est au niveau de la mer ou en dessous, ou qu'au moins la moitié de ses échantillons ETOPO1 le sont (les baies à marée, comme la baie James, restent de l'eau). Une MRC trop petite pour gagner un hexagone au vote (les Îles-de-la-Madeleine) reçoit quand même celui qui porte la plus grande partie de ses îles : il devient de la terre de sa région, quelle que soit la majorité de ses points."},
     {"id": OCEAN, "name": "Océan", "color": "#1b4266", "rule": "Mer de plus de 200 m de profondeur et non adjacente à la terre."},
     {"id": COAST, "name": "Côte", "color": "#2d6d97", "rule": "Mer adjacente à un hexagone de terre, ou de moins de 200 m de profondeur (moyenne ETOPO1)."},
     {"id": LAKE, "name": "Lac", "color": "#3a80b0", "rule": "Hexagone d'eau (la plupart de ses 7 points hors de la terre) dont les points de lacs Natural Earth 1:50m dépassent ceux de la mer, ou situé au-dessus du niveau de la mer."},
@@ -42,7 +42,11 @@ WATER_NOTE = (
     "Les réservoirs étroits qui couvrent moins d'un demi-hexagone sont de la terre, et leur rivière les traverse. Les baies à marée "
     "restent de l'eau quand le centre de l'hexagone est en mer et que sa moyenne ETOPO1 est au niveau de la mer ou en dessous, "
     "ou qu'au moins la moitié de ses échantillons ETOPO1 le sont. L'altitude d'un hexagone de mer est la moyenne de ses "
-    "échantillons ETOPO1 sous le niveau de la mer (sa profondeur)."
+    "échantillons ETOPO1 sous le niveau de la mer (sa profondeur). Une MRC plus petite qu'un demi-hexagone, les "
+    "Îles-de-la-Madeleine (environ 200 km² de terre en chapelet sur 60 km), ne gagnerait aucun hexagone au vote des sept "
+    "points : elle reçoit l'hexagone sous la plus grande partie de ses îles, qui devient de la terre de la région "
+    "Gaspésie–Îles-de-la-Madeleine. Cet hexagone représente donc tout l'archipel : sa densité (habitants ÷ hexagone) est "
+    "plus basse que celle des îles elles-mêmes, et son relief et son couvert sont ceux d'un hexagone insulaire."
 )
 
 FLAT, HILLS, MOUNTAINS, PEAKS = range(4)
@@ -253,6 +257,41 @@ def majority(values: list, centre) -> object:
     return centre if centre in tied else tied[0]
 
 
+def island_cell(grid: HexGrid, rings: list[list[tuple[float, float]]]) -> int:
+    """The hex that holds most of a territory's land: every ring (map km points) votes, with its area, for the hex under
+    its centroid. -1 if there is no ring. A cluster of small islands thus lands on the hex that carries most of them."""
+    votes: Counter = Counter()
+    for ring in rings:
+        twice, cx, cy = 0.0, 0.0, 0.0
+        for (x0, y0), (x1, y1) in zip(ring, ring[1:] + ring[:1]):
+            cross = x0 * y1 - x1 * y0
+            twice += cross
+            cx += (x0 + x1) * cross
+            cy += (y0 + y1) * cross
+        if abs(twice) < 1e-9:
+            continue  # a degenerate ring has no area to vote with
+        cell = grid.cell_at(cx / (3 * twice), cy / (3 * twice))
+        if cell >= 0:
+            votes[cell] += abs(twice) / 2
+    return max(votes, key=votes.__getitem__) if votes else -1
+
+
+def free_water_cell(grid: HexGrid, owner: list[int], cell: int, taken: set[int], max_rings: int = 2) -> int:
+    """`cell` if it is open water nobody has claimed, else the nearest such hex within `max_rings` rings (-1 if none).
+    Hexes of foreign land are never taken."""
+    if cell < 0:
+        return -1
+    seen, frontier = {cell}, [cell]
+    for ring in range(max_rings + 1):
+        found = [c for c in frontier if owner[c] == WATER and c not in taken]
+        if found:
+            x, y = grid.center(*grid.col_row(cell))
+            return min(found, key=lambda c: math.dist(grid.center(*grid.col_row(c)), (x, y)))
+        frontier = list(dict.fromkeys(n for c in frontier for n in grid.neighbours(c) if n not in seen))
+        seen.update(frontier)
+    return -1
+
+
 def build() -> None:
     bounds = load_interim("statcan_boundaries")
     ne = load_interim("natural_earth")
@@ -407,6 +446,26 @@ def build() -> None:
         county[i] = smp[0] if smp[0] in pool else Counter(pool).most_common(1)[0][0]
         off_state += not same
     print(f"    {borrowed} Quebec hexes borrowed a neighbour's county; {off_state} have no county in their own state")
+
+    # --- every MRC owns a hex ----------------------------------------------------------------------
+    # The vote above is by majority of 7 points, so a territory smaller than half a hex (the Îles-de-la-Madeleine, 197 km²
+    # of islands in a chain of 60 km) wins no hex and would vanish from the map, with its 12,883 people. Such an MRC
+    # takes the hex that holds most of its islands: that hex turns into land owned by the MRC's region, and all seven of
+    # its samples are the MRC (so the lenses count its people there exactly once).
+    hit = {k for smp in county_samples for k in smp if k >= 0} | {k for k in county if k >= 0}
+    state_of = {s["fips"]: i for i, s in enumerate(states)}
+    taken: set[int] = set()
+    for k, c in enumerate(counties):
+        if k in hit or c["state_fips"] not in state_of:
+            continue
+        cell = free_water_cell(grid, owner, island_cell(grid, [[proj(lon, lat) for lon, lat in r] for r in c["rings"]]), taken)
+        if cell < 0:
+            print(f"    ! {c['name']} : aucun hexagone d'eau libre près de ses îles, elle reste sans hexagone")
+            continue
+        taken.add(cell)
+        owner[cell], water[cell] = state_of[c["state_fips"]], LAND
+        county[cell], county_samples[cell] = k, [k] * len(offsets)
+        print(f"    {c['name']} ({c['geoid']}) : hexagone {cell} donné à la MRC (trop petite pour le vote des 7 points)")
 
     # --- elevation, water depth classes and relief -------------------------------------------------
     elev = [0] * grid.size

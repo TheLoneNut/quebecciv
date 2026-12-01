@@ -18,7 +18,7 @@ this repository are in English.
 
 ## What's in it
 
-- **The map.** The whole nation on 10 km hexes (5,720 land hexes): forest, farmland, tundra, wetland, relief,
+- **The map.** The whole nation on 10 km hexes (5,721 land hexes): forest, farmland, tundra, wetland, relief,
   lakes and rivers, with the 17 administrative regions as "states" and the 98 MRC (census divisions) as "counties".
 - **Yields.** The top bar and the city banners show Nourriture, Production, Or, Science and Culture. Or is regional
   GDP (Institut de la statistique du Québec). The others are job counts by industry from the 2021 Census.
@@ -54,7 +54,7 @@ Some usaciv layers have no open data for Quebec, and are absent rather than fake
   (Canada Revenue Agency, tax year 2024): means over tax filers, not medians, and not the Census household median income.
   There is nothing for MRC or regions, and cities with fewer than 5,000 returns are not ranked.
 - **Wonders:** no university rule (no per-institution open data) and no visitor counts.
-- **Îles-de-la-Madeleine** are smaller than a 10 km hex of land at the map's resolution and are missing from the lenses.
+- **Îles-de-la-Madeleine** get one hex for the whole archipelago (about 200 km² of islands in a 60 km chain), chosen as the hex under most of the islands. Its density therefore reads lower than the islands' own (people ÷ a whole hex), and its relief and land cover are those of one island hex.
 
 `docs/SOURCE_MAPPING.md` records every decision and what was verified.
 
