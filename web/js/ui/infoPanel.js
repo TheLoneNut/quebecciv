@@ -46,7 +46,7 @@ export function amenities(o, n) {
   return `
     ${statRow("unemployment", "😐", "Taux de chômage", o.unemployment, n.unemployment, (x) => pct(x), false)}
     ${statRow("l-income", "💵", "Revenu médian des ménages", o.median_income, n.median_income, dollars, true)}
-    ${statRow("l-home", "🏠", "Valeur médiane des logements", o.home_value, n.home_value, dollars, null)}
+    ${statRow("l-home", "🏠", "Valeur foncière moyenne", o.home_value, n.home_value, dollars, null)}
     ${statRow("l-homeownership", "🔑", "Loyer brut médian / mois", o.median_rent, n.median_rent, dollars, false)}
     ${statRow(null, "⚖️", "Loyer ÷ revenu", o.rent_burden, n.rent_burden, (x) => pct(x), false)}`;
 }

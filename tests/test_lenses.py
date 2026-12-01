@@ -50,6 +50,11 @@ class FormulaTest(unittest.TestCase):
         known = {f"{t}.{m}" for t, s in cd.TOPICS.items() for m in s["measures"]}
         self.assertLessEqual(keys, known)
 
+    def test_the_home_lens_is_complete_and_in_a_known_group(self):
+        for field in ("group", "name", "icon", "emoji", "unit", "format", "scale", "higher_is", "ramp", "description"):
+            self.assertIn(field, lenses.HOME_LENS)
+        self.assertIn(lenses.HOME_LENS["group"], {g["id"] for g in lenses.GROUPS})
+
     def test_lens_metadata_is_complete(self):
         groups = {g["id"] for g in lenses.GROUPS}
         for lid, (_, m) in lenses.COUNTY_LENSES.items():
@@ -103,8 +108,8 @@ class CensusSourceTest(unittest.TestCase):
 class CheckTest(unittest.TestCase):
     def doc(self):
         out = []
-        for lid in ["density", *lenses.COUNTY_LENSES, *lenses.LAND_LENSES]:
-            fmt = "int" if lid in ("density", "median_age", "income") else "pct"
+        for lid in ["density", *lenses.COUNTY_LENSES, "home", *lenses.LAND_LENSES]:
+            fmt = "int" if lid in ("density", "median_age", "income", "home") else "pct"
             out.append({"id": lid, "format": fmt, "values": [None, 0.5, 0.25, 0.75]})
         return {"lenses": out}
 

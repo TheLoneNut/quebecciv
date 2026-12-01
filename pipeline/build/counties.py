@@ -3,7 +3,7 @@
 
 For now the columns are population, land area, density, growth, employment and unemployment (2021 Census), the cities.json
 id of the metro area the MRC belongs to, a representative hex, and land-cover shares (null until a land-cover source is
-wired in). The other census columns of usaciv (income, home value, poverty, age, education, ...) have no Quebec source yet.
+wired in), and the average standardized assessment of a single-dwelling residence (`home_value`, MAMH financial profile).
 """
 
 from __future__ import annotations
@@ -19,7 +19,8 @@ from .cities import largest_ring, nearest_land, ring_centroid
 from .lenses import COUNTY_LENSES
 from .growth import rate
 
-REQUIRES = ["_world", "statcan_boundaries", "statcan_population", "statcan_industry", "statcan_census_cd", "cities.json"]
+REQUIRES = ["_world", "statcan_boundaries", "statcan_population", "statcan_industry", "statcan_census_cd", "mamh_profil_financier",
+            "cities.json"]
 PRODUCES = ["counties.json"]
 
 START_YEAR = 2021  # growth = population(latest) / population(2021) - 1
@@ -80,6 +81,11 @@ def fields() -> list[dict]:
     ]
     for key, (label, fmt, unit, higher, desc) in CENSUS.items():
         out.append(_field(key, label, fmt, unit, higher, "statcan_census_cd", desc + " Nulle si la cellule n'est pas publiée."))
+    out.append(_field("home_value", "Valeur des maisons", "usd", "$ CA par résidence", "neutral", "mamh_profil_financier",
+                      "Évaluation moyenne uniformisée des résidences d'un logement, condominiums inclus, d'après les rôles "
+                      "d'évaluation foncière (Profil financier des municipalités, données de 2025). C'est une moyenne foncière, "
+                      "qui accuse un retard sur le marché, non une valeur médiane. Pour une MRC sans valeur propre (ville-MRC), "
+                      "moyenne de ses municipalités pondérée par la population."))
     for key, (_, label, desc) in LAND.items():
         out.append(_field(key, label, "pct", "part de la terre", "neutral", "nrcan_landcover", desc + LAND_NOTE))
     out.append(_field("cbsa", "Ville (RMR ou AR)", "text", None, "neutral", "statcan_boundaries",
@@ -97,6 +103,7 @@ def build() -> None:
     pop = load_interim("statcan_population")
     census = load_interim("statcan_industry")["divisions"]
     profile = load_interim("statcan_census_cd")["divisions"]
+    housing = load_interim("mamh_profil_financier")["divisions"]
     cities = json.loads((WEB_DATA / "cities.json").read_text(encoding="utf-8"))
     pct, cover = world.get("pct"), world.get("cover")
     proj, grid, owner = MapProjection(**world["projection"]), HexGrid(**world["grid"]), world["owner"]
@@ -156,6 +163,7 @@ def build() -> None:
             "employed": c.get("employed"),
             "unemployment": round(c["unemployed"] / labour, 4) if labour else None,
             **{key: _round(COUNTY_LENSES[key][0](profile.get(geoid, {}))) for key in CENSUS},
+            "home_value": (housing.get(geoid) or {}).get("home_value"),
             **{key: (round(land_sum[k][key] / land_n[k, key] / 100, 4) if land_n[k, key] else None) for key in LAND},
             "cbsa": cells_of[k].most_common(1)[0][0] if k in cells_of else None,
             "cell": cell if cell >= 0 else None,

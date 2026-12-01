@@ -101,7 +101,9 @@ A list sorted by population, descending (32 cities: 7 RMR and 25 AR):
   "employed": 2117370,            // Census 2021, employed residents
   "yields": {"food": 9955, "production": 325600, "gold": 3.1e11, "science": 284415, "culture": 32115},  // any may be null
   "jobs": {"agriculture": 9955, "mining": 3745, "...": null},   // 20 census sectors by key, null where withheld
-  "median_income": null, "median_rent": null, "home_value": null, "rent_burden": null,   // no Quebec source yet: always null
+  "median_income": 76000,         // Census median total income of households in 2020 (table 98-10-0061); null for a state
+  "home_value": 611446,           // average standardized assessment of a single-dwelling residence (see counties.json); null for a state
+  "median_rent": null, "rent_burden": null,   // no Quebec source yet: always null
   "earnings": {                   // personal income tax returns of the residents, tax year 2024 (CRA SIPR table 4); null if the CRA has no such area
     "year": 2024,
     "returns": 3540690,           // returns filed (counts rounded to 10 by the CRA)
@@ -135,7 +137,7 @@ A list sorted by population, descending (32 cities: 7 RMR and 25 AR):
 * **`ranks`** and **`peers`**: as in usaciv (rank among all cities, 1 = highest, permutation of 1..N, ties by population).
 * **`earnings`**: from the Canada Revenue Agency's "Statistiques sur l'impôt des particuliers par région" (CMA/CA level,
   table 4: returns and dollars per source of income), joined on the 5-digit city id (province code + CRA area code). It is
-  the income of the tax filers living in the area: not the household median of the Census, so `median_income` stays null.
+  the income of the tax filers living in the area: not the household median of the Census, which is `median_income`.
   `average_employment` is the mean over the returns that report employment income; small areas are noisy (Campbellton's
   Quebec part has 2,330 returns). The browser ranks cities on it but leaves out those with fewer than 5,000 returns.
   `nation.nation.earnings` has the same shape for the whole province (all 7.1 M returns, not only the 32 cities).
@@ -249,7 +251,7 @@ One row per MRC on the map (98, world.json `counties` order), **column-oriented*
               "source": "statcan_population", "description": "..."}],   // one entry per column, in column order
   "columns": ["geoid", "name", "state", "population", "land_km2", "density", "growth", "employed", "unemployment",
               "median_age", "income", "lowincome", "bachelors", "immigrants", "french", "homeownership",
-              "forest", "crop", "pasture", "developed", "cbsa", "cell"],
+              "home_value", "forest", "crop", "pasture", "developed", "cbsa", "cell"],
   "rows": [["2401", "Communauté maritime des Îles-de-la-Madeleine", "11", 12883, 187.3, 68.8, 0.0131, 5900, 0.1214, 54.4, 75500.0, ...]]
 }
 ```
@@ -259,6 +261,16 @@ and `km2`; `pct` values are 0..1 fractions, except `growth` which is a signed fr
 use the same formulas as the matching lenses (`pipeline/build/lenses.py` `COUNTY_LENSES`). `state` is the region
 number. Land shares are the mean of the hex shares over the MRC's sample points, `null` for `pasture`. `cbsa` is the cities.json id of the city that covers most of the MRC's hexes, or `null`. `cell`
 is a representative land cell (the one nearest the centre of the MRC's largest piece; for the Îles-de-la-Madeleine, their one hex).
+
+`home_value` (dollars) is the **average standardized assessment of a single-dwelling residence**, condominiums included, from
+the municipal assessment rolls (MAMH financial profile, data of 2025; `mamh_profil_financier`): an assessed average that lags the
+market, not a median sale price. An MRC's own value comes from the ministry's MRC file; the 13 territories that are one
+municipality or an agglomeration without an MRC are the mean of their municipalities weighted by population. A **city's**
+`home_value` (cities.json) is the mean of the MRC values over the city's footprint, each MRC weighted by its population times
+the share of its hexes inside the footprint: an estimate, since a city rarely follows MRC borders. `nation.nation.home_value`
+is the ministry's value for the province. A city's `median_income` is its own Census median household income (the Quebec part
+for Ottawa–Gatineau, Campbellton and Hawkesbury); the nation's is Quebec's. The lens `home` (lenses.json, group `prosperity`)
+spreads the MRC values over their hexes like the census lenses.
 
 ## Optional map-layer files
 

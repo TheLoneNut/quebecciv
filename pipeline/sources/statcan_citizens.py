@@ -1,6 +1,6 @@
 """Who lives in each Quebec city, from the 2021 Census (Statistics Canada): age, education, origin, commute, occupation.
 
-Seven tables of the 98-10 series, asked through the Web Data Service for only the cells the Citizens rows need, for every
+Eight tables of the 98-10 series, asked through the Web Data Service for only the cells the Citizens rows need, for every
 census metropolitan area and agglomeration of Quebec ("with parts" tables give the Quebec part of Ottawa–Gatineau,
 Campbellton and Hawkesbury) and for Quebec as a whole:
 
@@ -11,7 +11,8 @@ Campbellton and Hawkesbury) and for Quebec as a whole:
   metropolitan areas, so agglomerations stay null;
 * 98-10-0457-01  main mode of commuting and average commuting duration, people with a usual place of work or none fixed;
 * 98-10-0455-01  place of work status (the people who worked at home join the commute row);
-* 98-10-0594-01  employed people by NOC 2021 broad occupation category.
+* 98-10-0594-01  employed people by NOC 2021 broad occupation category;
+* 98-10-0061-01  median total income of households in 2020 (100 % data), all households.
 
 Counts are randomly rounded to a multiple of 5. Long-form tables (all but the age table) come with a 95 % confidence
 interval, kept for the total of each row so the builder can flag a row whose total is too uncertain.
@@ -32,7 +33,7 @@ from . import _wds
 
 PIDS = {
     "age": 98100020, "education": 98100309, "nativity": 98100300, "birthplace": 98100302,
-    "commute": 98100457, "home": 98100455, "workforce": 98100594,
+    "commute": 98100457, "home": 98100455, "workforce": 98100594, "income": 98100061,
 }
 FILE = "citizens_quebec.json"
 PAGE = "https://www150.statcan.gc.ca/t1/tbl1/fr/tv.action?pid=9810030901"
@@ -68,6 +69,9 @@ EXPECT = {
     "home": {
         2: {1: "Total - Occupation"}, 3: {1: "Total - Age"}, 4: {1: "Total - Gender"}, 5: {1: "Count"}, 6: {1: "Total - Industry"},
         7: {1: "Total - Place of work", 2: "Worked at home"},
+    },
+    "income": {
+        2: {1: "Total"}, 3: {1: "Total - Structural type"}, 4: {2: "Median total income of households"},
     },
     "workforce": {
         2: {1: "Total - Industry"}, 3: {1: "Total - Age"}, 4: {1: "Total - Gender"},
@@ -120,6 +124,7 @@ def plans(age_ids: dict[str, int], noc_ids: dict[int, int]) -> dict[str, dict[st
     wf["total"] = {2: 1, 3: 1, 4: 1, 5: COUNT, 6: 3, 7: 2}
     wf["lo"], wf["hi"] = ({2: 1, 3: 1, 4: 1, 5: s, 6: 3, 7: 2} for s in (CI_LOW, CI_HIGH))
     p["workforce"] = wf
+    p["income"] = {"median": {2: 1, 3: 1, 4: 2}}
     return p
 
 
@@ -169,7 +174,7 @@ def _halfwidth(total, lo, hi) -> float | None:
 
 def record(cells: dict[str, dict[str, dict]]) -> dict:
     """One geography's rows from its cells ({table: {cell name: cell}}). A count whose cells are missing stays null."""
-    a, e, n, b, c, h, w = (cells.get(t, {}) for t in ("age", "education", "nativity", "birthplace", "commute", "home", "workforce"))
+    a, e, n, b, c, h, w, inc = (cells.get(t, {}) for t in ("age", "education", "nativity", "birthplace", "commute", "home", "workforce", "income"))
     out: dict = {}
 
     out["age"] = {"counts": {band: _sum(a, [f"{band}:{x}" for x in names]) for band, names in AGE_BANDS.items()},
@@ -219,6 +224,8 @@ def record(cells: dict[str, dict[str, dict]]) -> dict:
         "counts": {k: _sum(w, [f"o{d}" for d in ds]) for k, ds in NOC.items()},
         "ci": _halfwidth(_value(w, "total"), _value(w, "lo"), _value(w, "hi")),
     }
+    median = _value(inc, "median")
+    out["income"] = {"median": None if median is None else int(round(median))}  # dollars, 2020; null when suppressed
     return out
 
 
@@ -275,7 +282,7 @@ class StatcanCitizens(Source):
             tmp.write_bytes(body)
             return hashlib.sha256(body).hexdigest(), len(body)
 
-        fetch._download_with(self.id, f"{_wds.API}/getDataFromCubePidCoordAndLatestNPeriods (7 tables)", FILE, attempt, force=True)
+        fetch._download_with(self.id, f"{_wds.API}/getDataFromCubePidCoordAndLatestNPeriods (8 tables)", FILE, attempt, force=True)
 
     def process(self):
         doc = json.loads((self.raw_dir / FILE).read_text(encoding="utf-8"))

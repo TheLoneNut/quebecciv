@@ -18,7 +18,7 @@ export const ADVISORS = [
     load: () => import("./views/energy.js") },
   { id: "economy", name: "Économie", role: "Trésorier", color: "#c9a43a", dark: "#3a2c08", blurb: "Qui produit quoi : PIB par industrie et villes en tête.", load: () => import("./views/economy.js") },
   { id: "people", name: "Population", role: "Gardien du recensement", color: "#c46a4f", dark: "#3a140c", blurb: "Où les gens vivent, où ils déménagent, leur âge et leur origine.", load: () => import("./views/people.js") },
-  { id: "prosperity", name: "Prospérité et logement", role: "Intendant du foyer", color: "#3f9c82", dark: "#082a22", blurb: "Revenus, prix des maisons, loyers et laissés-pour-compte.", // TODO(quebecciv): no Quebec data yet (income/rent)
+  { id: "prosperity", name: "Prospérité et logement", role: "Intendant du foyer", color: "#3f9c82", dark: "#082a22", blurb: "Revenus, valeur des maisons, loyers et laissés-pour-compte.", // rents: no Quebec data yet
     load: () => import("./views/prosperity.js") },
   { id: "knowledge", name: "Savoir", role: "Érudit royal", color: "#4a86d6", dark: "#0a1c3a", blurb: "Diplômes, large bande et main-d’œuvre scientifique.", load: () => import("./views/knowledge.js") },
   { id: "land", name: "Territoire", role: "Arpenteur général", color: "#6e9a3c", dark: "#18280a", blurb: "Forêt, terres agricoles et villes : ce qui recouvre le Québec.",

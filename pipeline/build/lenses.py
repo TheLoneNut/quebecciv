@@ -18,7 +18,7 @@ from ..core.hexgrid import HexGrid
 from ..core.store import load_interim, load_interim_payload, write_web
 from .cities import largest_ring, nearest_land, ring_centroid
 
-REQUIRES = ["_world", "statcan_boundaries", "statcan_population", "statcan_census_cd"]
+REQUIRES = ["_world", "statcan_boundaries", "statcan_population", "statcan_census_cd", "mamh_profil_financier"]
 PRODUCES = ["lenses.json"]
 
 SOURCE = "statcan_census_cd"
@@ -220,6 +220,17 @@ COUNTY_LENSES = {
     ),
 }
 
+# The home value lens: MAMH's average standardized assessment of a single-dwelling residence, per MRC (not a census topic).
+HOME_LENS = {
+    "group": "prosperity", "name": "Valeur des logements", "icon": "l-home", "emoji": "🏠",
+    "unit": "évaluation moyenne d'une résidence d'un logement, $ CA", "format": "usd", "scale": "linear",
+    "higher_is": "neutral",
+    "ramp": ["#0b1d33", "#1a4a6b", "#2f7f8a", "#6fb58f", "#c9d97a", "#fff1b0"],
+    "description": "Évaluation moyenne uniformisée des résidences d'un logement, condominiums inclus, d'après les rôles "
+    "d'évaluation foncière (Profil financier des municipalités, MAMH, données de 2025). C'est une moyenne foncière, qui "
+    "accuse un retard sur le marché (les rôles sont révisés tous les trois ans), et non une valeur médiane.",
+}
+
 # Land lenses from the world builder's per-hex land-cover shares (NRCan), 0..100 → 0..1.
 LAND_LENSES = {
     "forest": (
@@ -277,6 +288,7 @@ def build() -> None:
     pop = load_interim("statcan_population")
     census_payload = load_interim_payload("statcan_census_cd")
     census = census_payload["data"]["divisions"]
+    housing = load_interim("mamh_profil_financier")["divisions"]
     proj = MapProjection(**world["projection"])
     grid = HexGrid(**world["grid"])
     owner = world["owner"]
@@ -354,6 +366,9 @@ def build() -> None:
             vals = [None if v is None else round(v) for v in vals]
         lenses.append({"id": lid, **m, "source": SOURCE, "values": vals})
 
+    home = spread(weights, [(housing.get(c["geoid"]) or {}).get("home_value") if c else None for c in county], 0)
+    lenses.append({"id": "home", **HOME_LENS, "source": "mamh_profil_financier", "values": [None if v is None else round(v) for v in home]})
+
     pct = world.get("pct")
     if pct:
         cover = world.get("cover") or [1] * grid.size  # cover 0 = no land-cover samples: no data, not 0%
@@ -390,7 +405,7 @@ def check(web_dir) -> list[tuple[str, str]]:
     doc = json.loads(path.read_text(encoding="utf-8"))
     by_id = {l.get("id"): l for l in doc.get("lenses", []) if isinstance(l, dict)}
     out = []
-    expect = ["density", *COUNTY_LENSES, *LAND_LENSES]
+    expect = ["density", *COUNTY_LENSES, "home", *LAND_LENSES]
     land = max((sum(1 for v in l.get("values", []) if v is not None) for l in by_id.values()), default=0)
     for lid in expect:
         lens = by_id.get(lid)

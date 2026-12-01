@@ -132,10 +132,10 @@ function citizens(m) {
     <div class="cv-stats">
       ${row("pop", "👥", "Personnes en emploi", c.employed, null, int, null, c.population, empSub, usEmpShare != null ? usEmpShare * c.population : null)}
       ${row("unemployment", "😐", "Taux de chômage", c.unemployment, n.unemployment, (x) => pct(x), "low")}
-      ${/* TODO(quebecciv): no Quebec data yet (income, rent, home value, rent burden) */ ""}
+      ${/* rents and rent burden: no Quebec data yet */ ""}
       ${row("l-income", "💵", "Revenu médian des ménages", c.median_income, n.median_income, dollars, "high")}
       ${row("l-homeownership", "🔑", "Loyer médian / mois", c.median_rent, n.median_rent, dollars, null)}
-      ${row("l-home", "🏠", "Valeur médiane des logements", c.home_value, n.home_value, dollars, null)}
+      ${row("l-home", "🏠", "Valeur foncière moyenne", c.home_value, n.home_value, dollars, null)}
       ${row(null, "⚖️", "Taux d’effort locatif (loyer ÷ revenu)", c.rent_burden, n.rent_burden, (x) => pct(x), "low")}
     </div>
     <div class="cv-legend-tiles">${tileLegend(m)}<p>${tilesNote}</p></div>

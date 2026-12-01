@@ -32,8 +32,8 @@
 ## Known limits
 
 - The Îles-de-la-Madeleine (MRC 2401) have one hex for the whole archipelago (hex 15074): their density (people ÷ a whole hex, 49,6/km²) reads lower than the islands' own (68,8), and their relief and cover are those of one island hex. Giving them more than one hex (the chain is about 60 km) would need a rule for splitting the MRC's samples.
-- City `median_income`, `median_rent`, `home_value`, `rent_burden` are null. Cities do have CRA `earnings` (mean employment income, income mix): means of tax filers, not household medians, so they are not poured into `median_income`; none exists for MRC or regions.
-- The Prosperity advisor's housing sections (home value, rent burden) are empty for Quebec; its earnings sections are the part with data.
+- City `median_rent` and `rent_burden` are null; `median_income` (Census) and `home_value` (MAMH assessment, MRC-weighted estimate, an average that lags the market) are filled for cities and the province, not for the 17 regions. Cities also have CRA `earnings` (mean employment income, income mix): means of tax filers, not household medians, so they are not poured into `median_income`; none exists for MRC or regions.
+- The Prosperity advisor's "coût d'un logement" chart works (MRC and cities, average assessment ÷ median household income); only the rent and rent-burden parts stay empty.
 - Median lenses (age, income) averaged over hexes that mix MRC are approximations; Nord-du-Québec is one huge MRC.
 - Mines: only critical-minerals producers (10), size unknown; gold and iron mines that produce nothing critical are missing.
 - Hydro: 40 stations of 100 MW or more are mapped at their main dam (the dam can be some km from the powerhouse); Romaine-4 has no dam in the repertoire and is not placed; no energy produced, only installed capacity. Hydro-Québec's page has no open licence (used with attribution, a decision of the project owner) and the dam repertoire states no licence and warns that it is not systematically validated.

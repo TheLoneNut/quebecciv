@@ -10,8 +10,12 @@ Quebec land cell when it is water or foreign, and nudged up to 2 rings away when
 * Food, Production, Science, Culture: employed people by industry sector where they live (Census 2021, 98-10-0594-01).
 * Footprint: the hexes where at least 4 of 7 sample points fall inside the CMA/CA outline.
 * Earnings: the tax filers' income by source (Canada Revenue Agency, tax year 2024): average employment income per
-  earner and the mix of income sources. A mean over filers, not the Census household median (`median_income` stays null).
-* Ranks and peers: see add_ranks. Fields Quebec's sources do not carry (median income, rents) are `null`.
+  earner and the mix of income sources. A mean over filers, not the Census household median.
+* Household income and housing: `median_income` is the Census median total income of households in 2020 (table
+  98-10-0061, the Quebec part for the three cities that straddle a border); `home_value` is the average standardized
+  assessment of a single-dwelling residence (MAMH financial profile), the mean of the MRC the city's footprint touches,
+  each weighted by its population inside the footprint: an estimate, and an assessed average, not a market median.
+* Ranks and peers: see add_ranks. Fields Quebec's sources do not carry (rents, rent burden) are `null`.
 
 "Ottawa–Gatineau", "Campbellton" and "Hawkesbury" are only their Quebec parts: every figure here is for that part.
 """
@@ -20,6 +24,7 @@ from __future__ import annotations
 
 import json
 import math
+from collections import Counter
 from pathlib import Path
 
 from ..core.geo import MapProjection, Shape
@@ -28,7 +33,8 @@ from ..core.store import load_interim, load_interim_payload, write_web
 from .growth import rate
 from .yields import GDP_INDUSTRIES, INDUSTRY_LINES, YIELDS, economy
 
-REQUIRES = ["_world", "statcan_boundaries", "statcan_population", "isq_gdp", "statcan_industry", "cra_sipr"]
+REQUIRES = ["_world", "statcan_boundaries", "statcan_population", "isq_gdp", "statcan_industry", "cra_sipr", "statcan_citizens",
+            "mamh_profil_financier"]
 PRODUCES = ["cities.json", "nation.json"]
 
 EARNINGS_SOURCES = ["employment", "pension", "investment", "self_employment", "benefits", "other"]  # = cra_sipr.SOURCES keys
@@ -88,6 +94,7 @@ def free_cell(grid: HexGrid, owner, taken: set, cell: int, x: float, y: float, s
 
 FOOTPRINT_MAJORITY = 4  # of a cell's 7 county samples
 PEERS = 5
+PROVINCE_KEY = "24"  # the province's key in the statcan_citizens areas
 RANK_KEYS = ["population", "gdp", "gdp_per_capita", "growth"] + [y["key"] for y in YIELDS]
 
 
@@ -238,6 +245,20 @@ def cma_footprints(grid: HexGrid, owner: list[int], proj: MapProjection, cmas: l
     return out
 
 
+def footprint_mean(fp: Counter, geoids: list[str], cells_in: Counter, pop: dict, values: dict) -> int | None:
+    """Mean of the MRC values over a city's footprint, each MRC weighted by its population inside the footprint
+    (its population × the share of its hexes the footprint holds); None when no touched MRC has a value."""
+    num = den = 0.0
+    for k, n in fp.items():
+        g = geoids[k]
+        v, p = values.get(g), pop.get(g)
+        if v is None or not p:
+            continue
+        w = p * n / cells_in[k]
+        num, den = num + v * w, den + w
+    return int(round(num / den)) if den else None
+
+
 def build() -> None:
     world = load_interim("_world")
     bounds = load_interim("statcan_boundaries")
@@ -250,6 +271,8 @@ def build() -> None:
     census = census_payload["data"]["areas"]
     cra_payload = load_interim_payload("cra_sipr")
     cra = cra_payload["data"]
+    incomes = load_interim("statcan_citizens")["areas"]
+    housing = load_interim("mamh_profil_financier")
     proj = MapProjection(**world["projection"])
     grid = HexGrid(**world["grid"])
     owner = world["owner"]
@@ -321,6 +344,9 @@ def build() -> None:
 
     feet = cma_footprints(grid, owner, proj, bounds["cmas"])
     county_geoid = world["counties"]
+    cells_in = Counter(k for k in world["county"] if k >= 0)  # land hexes of each MRC
+    mrc_pop = {g: (pop["divisions"].get(g, {}).get("pop") or [None] * (i_end + 1))[i_end] for g in county_geoid}
+    mrc_home = {g: d["home_value"] for g, d in housing["divisions"].items()}
     own_only = []
     for c in cities:
         cells = set(feet.get(c["_uid"], set()))
@@ -336,6 +362,9 @@ def build() -> None:
         order = sorted(count, key=lambda o: (o != first, -count[o]))
         c["states"] = [region_abbr_by_index[o] for o in order if o >= 0]
         c["counties"] = sorted({county_geoid[world["county"][k]] for k in c["footprint"] if world["county"][k] >= 0})
+        c["median_income"] = (incomes.get(c["id"][-3:]) or {}).get("income", {}).get("median")
+        c["home_value"] = footprint_mean(Counter(world["county"][k] for k in c["footprint"] if world["county"][k] >= 0),
+                                         county_geoid, cells_in, mrc_pop, mrc_home)
         del c["_uid"]
     add_ranks(cities)
     no_growth = [c["name"] for c in cities if c["growth"] is None]
@@ -362,6 +391,8 @@ def build() -> None:
     nation = economy(q_rec, gdp_profile(gdp["ra"]["Total"], gdp["years"], gdp["sectors"], gdp["year"]))
     nation["growth"] = rate(pop["quebec"][i_end], pop["quebec"][i_start])
     nation["growth_years"] = [start, end]
+    nation["median_income"] = incomes[PROVINCE_KEY]["income"]["median"]
+    nation["home_value"] = housing["province"]
     nation["earnings"] = earnings(cra["province"], cra["year"])
     no_earnings = [c["name"] for c in cities if c["earnings"] is None]
     if no_earnings:

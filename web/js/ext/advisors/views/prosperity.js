@@ -21,8 +21,8 @@ export function mount(ctx) {
 
   el.insertAdjacentHTML("beforeend", tiles([
     { label: "Revenu d’emploi moyen", value: dollars(ne?.average_employment), sub: ne ? `par déclarant, ${ne.year}` : "non publié" },
-    { label: "Revenu médian", value: dollars(n.median_income), sub: "par ménage" },
-    { label: "Valeur médiane du logement", value: money(n.home_value), sub: fin(n.home_value) && fin(n.median_income) && n.median_income > 0 ? `${fixed(n.home_value / n.median_income, 1)}× le revenu` : "non publiée pour le Québec" },
+    { label: "Revenu médian", value: dollars(n.median_income), sub: "par ménage, 2020" },
+    { label: "Valeur foncière moyenne", value: money(n.home_value), sub: fin(n.home_value) && fin(n.median_income) && n.median_income > 0 ? `résidence d’un logement · ${fixed(n.home_value / n.median_income, 1)}× le revenu` : "non publiée pour le Québec" },
     { label: "Chômage", value: pct(n.unemployment), sub: data.vintage },
   ]));
 
@@ -63,7 +63,7 @@ export function mount(ctx) {
   }
 
   // --- income vs home value -------------------------------------------------------------------------------------
-  const aBody = section(el, { title: "Le coût d’un logement", note: "Valeur médiane des logements selon le revenu médian des ménages. Les lignes pointillées marquent 3, 5 et 8 ans de revenu : au-dessus, les logements sont plus difficiles à payer. Tracez un rectangle pour sélectionner des endroits; survolez la carte pour en trouver un ici." });
+  const aBody = section(el, { title: "Le coût d’un logement", note: "Valeur foncière moyenne d’une résidence d’un logement (rôles d’évaluation) selon le revenu médian des ménages : une moyenne foncière, non un prix médian de vente. Pour les villes, la valeur est celle de leurs MRC, pondérée selon la population dans la ville. Les lignes pointillées marquent 3, 5 et 8 ans de revenu : au-dessus, les logements sont plus difficiles à payer. Tracez un rectangle pour sélectionner des endroits; survolez la carte pour en trouver un ici." });
   const aCtl = document.createElement("div");
   aCtl.className = "adv-row";
   aBody.appendChild(aCtl);
@@ -81,10 +81,10 @@ export function mount(ctx) {
   const scatter = createScatter(aBody, {
     height: 310, points: [],
     x: { label: "Revenu médian des ménages", fmt: money, log: true },
-    y: { label: "Valeur médiane des logements", fmt: money, log: true },
+    y: { label: "Valeur foncière moyenne d’une résidence", fmt: money, log: true },
     size: { label: "Population", fmt: count3, max: 14, min: 1.4 },
     refLines: [{ k: 3, label: "3×" }, { k: 5, label: "5×" }, { k: 8, label: "8×" }],
-    color: (c) => ratioColor(c), colorLabel: "Logement ÷ revenu", colorFmt: (v) => `×${fixed(+v, 1)}`,
+    color: (c) => ratioColor(c), colorLabel: "Valeur ÷ revenu", colorFmt: (v) => `×${fixed(+v, 1)}`,
     onHover: (p) => { link.hover(p ? rowsHighlight(lv(), [p.row]) : null); affTable.setHot(p ? p.key : null, false); },
     onClick: (p) => lv().focus(p.row),
     onBrush: (set) => {
@@ -196,7 +196,7 @@ export function mount(ctx) {
   }
   drawU();
 
-  el.insertAdjacentHTML("beforeend", sourcesHtml(data, ["cra_sipr", "statcan_industry", "statcan_census_cd"], [
+  el.insertAdjacentHTML("beforeend", sourcesHtml(data, ["cra_sipr", "statcan_industry", "statcan_census_cd", "statcan_citizens", "mamh_profil_financier"], [
     `Revenus d’emploi et composition du revenu\u00a0: ${esc(ne ? (data.nation.earnings_vintage || "Agence du revenu du Canada") : "Agence du revenu du Canada")}, selon le lieu de résidence des déclarants, pour les villes seulement (l’ARC ne publie rien pour les MRC ni les régions). Ce sont des moyennes de déclarants, non des médianes de ménages.`,
     `Les chiffres des villes et des régions datent de ${esc(data.vintage)}; ceux des MRC, de ${esc(data.countyVintage)}, et peuvent être en retard dans les marchés en forte hausse.`,
     "Les valeurs des logements sont les estimations des propriétaires de leur prix de vente, non des prix de vente réels.",
