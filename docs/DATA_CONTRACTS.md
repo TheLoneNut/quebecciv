@@ -450,7 +450,10 @@ labelled "Capitale nationale". `avg_pay` and `oty_pct` exist for the browser and
 ```
 
 Lines are never shipped as polylines: each line is sampled every 4 km, mapped to hexes, and every step between two
-neighbouring cells becomes a link (`pipeline/build/infrastructure.py`). Roads: all active autoroutes (class 0) and
+neighbouring cells becomes a link (`pipeline/build/infrastructure.py`). A sample in a water or foreign hex that touches Quebec
+land is moved onto the nearest of those land hexes (a coast road often sits in a hex that is mostly sea), and a link may cross
+up to 3 non-land cells between two land cells (a bridge, a causeway); a longer stretch, or a line leaving the province, is
+cut at the shore. Roads: all active autoroutes (class 0) and
 national routes (class 1) of the ministry's RTSS network; a national-route link that already carries an autoroute is
 dropped. Rail: operating main tracks; tier 0 = essential or important sections and any passenger line. Ports: vocation
 commercial, industrial, regional distribution or ferry (`type` is the ministry's vocation), or a federal `designation`

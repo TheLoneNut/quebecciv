@@ -6,6 +6,12 @@ clipped its corner; this keeps a road along a row boundary from zigzagging), and
 link between neighbouring cells (a step that skips cells is filled with a hex line walk). The browser draws a link as a
 road or rail segment from hex centre to hex centre.
 
+A sample that falls in a water or foreign hex touching Quebec land is moved onto the nearest of those land hexes (the
+ragged coasts of the Côte-Nord and the Gaspésie put the road in a hex that is mostly sea, next to the land hex that holds
+the shore). A line then only keeps the links between Quebec land cells, plus the bridges: a stretch of up to MAX_BRIDGE non-land cells (a
+water or foreign hex that the line really crosses: a bridge, a causeway, a coast road whose hex counts as water) that has
+Quebec land at both ends. A longer stretch, or one with land on one side only (a line leaving the province), is dropped.
+
 Roads: every active autoroute (class 0) and national route (class 1) of the ministry's RTSS network; a national-route
 link that already carries an autoroute is dropped. Rail: operating main tracks; tier 0 = essential or important
 sections and any passenger line, tier 1 = the others. Ports: every installation with a commercial, industrial,
@@ -31,6 +37,7 @@ REQUIRES = ["_world", "mtq_roads", "mtq_rail", "mtq_ports", "mtq_airports", "sta
 PRODUCES = ["infrastructure.json"]
 
 SAMPLE_KM = 4.0
+MAX_BRIDGE = 3  # non-land cells a road or track may cross between two land cells
 SITE_RINGS = 2
 ROAD_CLASSES = [{"id": "autoroute", "name": "Autoroute"}, {"id": "nationale", "name": "Route nationale"}]
 RAIL_TIERS = [{"id": "main", "name": "Voie principale"}, {"id": "secondary", "name": "Voie secondaire"}]
@@ -40,7 +47,8 @@ PORT_VOCATIONS = {"Commercial", "Industriel", "Distribution région", "Traverse"
 RULES = {
     "roads": "Réseau routier supérieur (RTSS) du ministère des Transports, échantillonné tous les 4 km et ramené à des "
              "liens entre centres d'hexagones. Classe 0 : toutes les autoroutes actives. Classe 1 : les routes "
-             "nationales actives, là où aucune autoroute ne relie déjà les deux mêmes hexagones.",
+             "nationales actives, là où aucune autoroute ne relie déjà les deux mêmes hexagones. Un pont ou une route "
+             "côtière qui traverse jusqu'à 3 hexagones d'eau entre deux hexagones de terre reste tracé.",
     "rail": "Voies principales en exploitation du réseau ferroviaire du Québec, échantillonnées tous les 4 km. "
             "Voie principale : tronçons essentiels ou importants et toute ligne de voyageurs; voie secondaire : les "
             "autres. Aucune donnée d'exploitant ni de trafic n'est tracée sur la carte.",
@@ -96,8 +104,19 @@ def hex_walk(grid: HexGrid, a: int, b: int) -> list[int]:
     return out
 
 
-def sample_cells(grid: HexGrid, pts: list[tuple[float, float]], keep=None) -> list[list[int]]:
-    """Runs of distinct consecutive cells along a projected line, sampled every SAMPLE_KM."""
+def snap_to_land(grid: HexGrid, owner: list[int]):
+    """snap(cell, x, y) → the cell itself when it is Quebec land, else the neighbouring land cell whose centre is nearest to the
+    point (the cell itself when no neighbour is land)."""
+    def snap(c: int, x: float, y: float) -> int:
+        if owner[c] >= 0:
+            return c
+        land = [n for n in grid.neighbours(c) if owner[n] >= 0]
+        return min(land, key=lambda n: math.dist(grid.center(*grid.col_row(n)), (x, y))) if land else c
+    return snap
+
+
+def sample_cells(grid: HexGrid, pts: list[tuple[float, float]], keep=None, snap=None) -> list[list[int]]:
+    """Runs of distinct consecutive cells along a projected line, sampled every SAMPLE_KM (`snap` may move a sample's cell)."""
     runs, run = [], []
 
     def add(x, y):
@@ -110,6 +129,8 @@ def sample_cells(grid: HexGrid, pts: list[tuple[float, float]], keep=None) -> li
         c = grid.cell_at(x, y)
         if c < 0:
             return
+        if snap is not None:
+            c = snap(c, x, y)
         if not run or run[-1] != c:
             run.append(c)
 
@@ -137,22 +158,50 @@ def straighten(grid: HexGrid, run: list[int]) -> list[int]:
     return out
 
 
-def links_of(grid: HexGrid, run: list[int]) -> list[tuple[int, int]]:
-    out = []
+def links_of(grid: HexGrid, run: list[int], owner: list[int] | None = None) -> list[tuple[int, int]]:
+    """The links of a run of cells, each as (low, high). With `owner`, only the links between land cells and the bridges
+    over up to MAX_BRIDGE non-land cells are kept (see the module docstring)."""
+    pairs = []
     run = straighten(grid, [c for path in ([run[0]], *(hex_walk(grid, a, b)[1:] for a, b in zip(run, run[1:])))
                             for c in path])
     for a, b in zip(run, run[1:]):
         path = hex_walk(grid, a, b)
         for u, v in zip(path, path[1:]):
             if u != v:
-                out.append((u, v) if u < v else (v, u))
-    return out
+                pairs.append((u, v))
+    if owner is not None:
+        pairs = _bridged(pairs, owner)
+    return [(u, v) if u < v else (v, u) for u, v in pairs]
+
+
+def _bridged(pairs: list[tuple[int, int]], owner: list[int]) -> list[tuple[int, int]]:
+    """Keep the links of an ordered path that join land cells or cross a short non-land stretch between land cells."""
+    if not pairs:
+        return []
+    seq = [pairs[0][0]] + [v for _, v in pairs]
+    keep = [False] * len(pairs)  # keep[i]: the link seq[i] → seq[i + 1]
+    i, n = 0, len(seq)
+    while i < n:
+        if owner[seq[i]] >= 0:
+            if i + 1 < n and owner[seq[i + 1]] >= 0:
+                keep[i] = True
+            i += 1
+            continue
+        j = i
+        while j < n and owner[seq[j]] < 0:
+            j += 1
+        if i > 0 and j < n and j - i <= MAX_BRIDGE:  # land before and after, and a short stretch between
+            for k in range(i - 1, j):
+                keep[k] = True
+        i = j
+    return [p for p, k in zip(pairs, keep) if k]
 
 
 # ------------------------------------------------------------------ roads and rail
 
 
 def build_roads(grid, proj, owner, roads):
+    snap = snap_to_land(grid, owner)
     cls_of = defaultdict(lambda: 9)
     names = defaultdict(Counter)
     for f in roads:
@@ -160,10 +209,8 @@ def build_roads(grid, proj, owner, roads):
         name = None if f["route"] is None else (f"A-{f['route']}" if cls == 0 else f"R-{f['route']}")
         for line in f["lines"]:
             pts = [proj(lon, lat) for lon, lat in line]
-            for run in sample_cells(grid, pts):
-                for a, b in links_of(grid, run):
-                    if owner[a] < 0 or owner[b] < 0:
-                        continue  # only links between Quebec land cells
+            for run in sample_cells(grid, pts, snap=snap):
+                for a, b in links_of(grid, run, owner):
                     if cls < cls_of[(a, b)]:
                         cls_of[(a, b)] = cls
                         names[(a, b)].clear()
@@ -182,14 +229,13 @@ def _route_key(name: str) -> tuple:
 
 
 def build_rail(grid, proj, owner, rail):
+    snap = snap_to_land(grid, owner)
     tier_of = {}
     for f in rail:
         for line in f["lines"]:
             pts = [proj(lon, lat) for lon, lat in line]
-            for run in sample_cells(grid, pts):
-                for a, b in links_of(grid, run):
-                    if owner[a] < 0 or owner[b] < 0:
-                        continue
+            for run in sample_cells(grid, pts, snap=snap):
+                for a, b in links_of(grid, run, owner):
                     tier_of[(a, b)] = min(f["tier"], tier_of.get((a, b), 9))
     return [[a, b, t] for (a, b), t in sorted(tier_of.items())]
 

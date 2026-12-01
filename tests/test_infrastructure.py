@@ -73,11 +73,43 @@ class RoadsTest(unittest.TestCase):
         for a, b, cls, name in roads:
             self.assertLess(a, b)
             self.assertIn(b, GRID.neighbours(a))
-            self.assertNotIn(foreign, (a, b))
             self.assertEqual(name, {0: "A-20", 1: "R-132"}[cls])
+        # a single foreign hex on the autoroute is a bridge between two land hexes: the road stays continuous through it
+        self.assertTrue(any(foreign in (a, b) for a, b, *_ in roads))
         row5 = [r for r in roads if GRID.col_row(r[0])[1] == 5 and GRID.col_row(r[1])[1] == 5]
         self.assertTrue(row5 and all(r[2] == 0 for r in row5), "the autoroute wins over the national route on shared links")
         self.assertTrue(any(r[2] == 1 for r in roads))
+
+    def test_a_long_water_stretch_or_a_line_leaving_the_land_is_dropped(self):
+        y = centre(GRID.index(0, 5))[1]
+        line = [{"class": 0, "route": 20, "lines": [[(1.0, y), (190.0, y)]]}]
+        # land at both ends of row 5 and six water hexes between: the ones touching land are snapped onto it, the four in the
+        # middle are more than a bridge, so no link crosses them
+        owner = [-1] * GRID.size
+        for col in (0, 1, 2, 9, 10, 11):
+            owner[GRID.index(col, 5)] = 0
+        roads = infra.build_roads(GRID, IdentityProj(), owner, line)
+        self.assertTrue(roads)
+        self.assertTrue(all(owner[c] >= 0 for a, b, *_ in roads for c in (a, b)))
+        # land only at the west: the road ends at the shore instead of running into the sea
+        owner = [-1] * GRID.size
+        for col in range(0, 5):
+            owner[GRID.index(col, 5)] = 0
+        roads = infra.build_roads(GRID, IdentityProj(), owner, line)
+        self.assertTrue(roads)
+        self.assertTrue(all(owner[c] >= 0 for a, b, *_ in roads for c in (a, b)))
+
+    def test_a_shore_road_in_a_water_hex_is_moved_onto_the_land_hex_beside_it(self):
+        owner = [-1] * GRID.size
+        land = [GRID.index(c, 5) for c in range(0, 6)]
+        for c in land:
+            owner[c] = 0
+        wet = GRID.index(2, 4)  # a water hex above the shore row: the road runs in it
+        x, y = centre(wet)
+        snap = infra.snap_to_land(GRID, owner)
+        self.assertEqual(owner[snap(wet, x, y)], 0)
+        self.assertIn(snap(wet, x, y), GRID.neighbours(wet))
+        self.assertEqual(snap(land[0], 1.0, 1.0), land[0])  # a land hex stays as it is
 
     def test_route_name_order(self):
         self.assertEqual(min(["A-440", "A-40", "A-5"], key=infra._route_key), "A-5")
